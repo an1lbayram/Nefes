@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TabBar } from "@/components/TabBar";
 import { BackToTop } from "@/components/BackToTop";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { ConsentManager } from "@/components/consent/ConsentManager";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -55,8 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <BackToTop />
         <TabBar />
         <ServiceWorker />
-        <Analytics />
-        <SpeedInsights />
+        <ConsentManager />
       </body>
     </html>
   );

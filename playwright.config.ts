@@ -1,6 +1,23 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PORT ?? 3100);
+const BASE_URL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
+
+/**
+ * Most tests start as a visitor who already turned statistics down, so the cookie
+ * banner does not cover the page. tests/e2e/consent.spec.ts starts from a clean slate.
+ */
+const DECIDED = {
+  cookies: [],
+  origins: [
+    {
+      origin: new URL(BASE_URL).origin,
+      localStorage: [
+        { name: "nefes:consent", value: JSON.stringify({ version: 1, decidedAt: new Date().toISOString(), statistics: false }) },
+      ],
+    },
+  ],
+};
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -9,7 +26,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`,
+    baseURL: BASE_URL,
+    storageState: DECIDED,
     locale: "tr-TR",
     timezoneId: "Europe/Istanbul",
     trace: "retain-on-failure",

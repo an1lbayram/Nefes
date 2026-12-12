@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 
 export const metadata: Metadata = {
   title: "Gizlilik ve KVKK",
@@ -21,7 +22,8 @@ export default function PrivacyPage() {
         <h2>Cihazında tutulanlar</h2>
         <p>
           Tedavi başlangıç tarihin, bırakma tarihin, günlük ortalama adet ve paket fiyatı, tablet planın ve tablet kayıtların yalnızca bu
-          tarayıcının yerel depolamasında (localStorage) tutulur. Bu veriler Nefes sunucusuna gönderilmez.
+          tarayıcının yerel depolamasında (localStorage) tutulur. Bu veriler Nefes sunucusuna gönderilmez. Çerez tercihin de aynı yerde
+          tutulur.
         </p>
 
         <h2>Hatırlatmalar açıksa</h2>
@@ -32,11 +34,28 @@ export default function PrivacyPage() {
           sildiğinde abonelik iptal edilir ve sırada bekleyen hatırlatmalar teslim edilmez.
         </p>
 
-        <h2>Ziyaret istatistikleri</h2>
+        <h2 id="cerezler">Çerezler ve tercihlerin</h2>
         <p>
-          Sitenin nasıl kullanıldığını ve ne kadar hızlı açıldığını anlamak için Vercel Web Analytics ve Speed Insights kullanılır. Bu araçlar
-          çerez kullanmaz; sayfa adresi, tarayıcı türü ve ülke gibi toplu bilgileri kaydeder. Tablet kayıtların, tarihlerin ya da sağlıkla
-          ilgili herhangi bir bilgin bu araçlara gönderilmez.
+          Nefes çerez kullanmaz, reklam göstermez ve seni başka sitelerde izlemez. Tarayıcında tutulanlar iki gruptur:
+        </p>
+        <ul>
+          <li>
+            <strong>Zorunlu, her zaman açık:</strong> tablet kayıtların ve planın, çerez tercihin, sitenin internetsiz de açılması için
+            sayfa önbelleği ve hatırlatmaları açarsan bildirim aboneliği. Bunlar olmadan site çalışmaz.
+          </li>
+          <li>
+            <strong>Ziyaret istatistikleri, isteğe bağlı:</strong> sitenin nasıl kullanıldığını ve ne kadar hızlı açıldığını anlamak için
+            Vercel Web Analytics ve Speed Insights. Bu araçlar çerez kullanmaz; sayfa adresi, tarayıcı türü ve ülke gibi toplu bilgileri
+            kaydeder. Tablet kayıtların, tarihlerin ya da sağlıkla ilgili herhangi bir bilgin bu araçlara gönderilmez. Sen izin vermedikçe
+            yüklenmezler.
+          </li>
+        </ul>
+        <p>
+          Seçimin 12 ay saklanır, sonra yeniden sorulur. İstediğin zaman değiştirebilirsin; izni geri aldığında istatistik gönderimi hemen
+          durur.
+        </p>
+        <p>
+          <CookieSettingsButton className="btn">Çerez tercihlerini aç</CookieSettingsButton>
         </p>
 
         <h2>Verilerini dışa aktarma ve silme</h2>

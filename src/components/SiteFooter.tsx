@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { CreditLink } from "./CreditLink";
+import { CookieSettingsButton } from "./consent/CookieSettingsButton";
 
 export function SiteFooter() {
   return (
@@ -14,6 +15,9 @@ export function SiteFooter() {
           <ul>
             <li>
               <Link href="/gizlilik">Gizlilik ve KVKK</Link>
+            </li>
+            <li>
+              <CookieSettingsButton />
             </li>
             <li>
               <Link href="/nikitabs">Nikitabs bilgisi</Link>
