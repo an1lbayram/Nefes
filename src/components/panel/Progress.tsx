@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type CSSProperties } from "react";
+import { href } from "@/lib/i18n";
 import { HEALTH_SOURCES, HEALTH_SOURCES_CHECKED, MILESTONES, milestoneAt } from "@/lib/milestones";
 import { quitInstant } from "@/lib/quit";
 import { computeSavings, formatMoney, formatNumber } from "@/lib/savings";
@@ -20,6 +22,7 @@ const TEXT = {
   tr: {
     page: "İlerleme",
     heading: "Geride bıraktıkların",
+    summaryLink: "Hekim ya da eczacı için özet",
     days: (n: number) => `${n} gün`,
     notYet: "bırakma anı henüz gelmedi",
     hoursSince: (n: number) => `${n} saat, yeni başlangıçtan bu yana`,
@@ -49,6 +52,7 @@ const TEXT = {
   en: {
     page: "Progress",
     heading: "What you've left behind",
+    summaryLink: "Summary for your doctor or pharmacist",
     days: (n: number) => `${n} ${n === 1 ? "day" : "days"}`,
     notYet: "quit moment not reached yet",
     hoursSince: (n: number) => `${n} ${n === 1 ? "hour" : "hours"} since your fresh start`,
@@ -108,6 +112,11 @@ function Progress({ state }: { state: AppState }) {
       <div className="page-head stack-sm">
         <p className="eyebrow">{t.page}</p>
         <h1>{t.heading}</h1>
+        <p>
+          <Link className="btn" href={href("summary", locale)}>
+            {t.summaryLink}
+          </Link>
+        </p>
       </div>
 
       <div className="stack">

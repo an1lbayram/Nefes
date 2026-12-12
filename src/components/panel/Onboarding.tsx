@@ -195,6 +195,8 @@ export function Onboarding({ onDone }: { onDone: (state: AppState) => void }) {
       },
       days: {},
       cravings: [],
+      reasons: [],
+      notes: [],
       settings: defaultSettings,
     });
     if (!state) {

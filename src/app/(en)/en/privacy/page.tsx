@@ -19,8 +19,9 @@ export default function PrivacyPage() {
       <article className="prose">
         <h2>What is kept on your device</h2>
         <p>
-          Your treatment start date, quit date, average number per day and pack price, your tablet plan, your tablet records and your
-          hard-moments log (the time of an urge, how strong it was and the trigger you chose) are kept only in this browser&apos;s local
+          Your treatment start date, quit date, average number per day and pack price, your tablet plan, your tablet records, your
+          hard-moments log (the time of an urge, how strong it was and the trigger you chose), your reasons for quitting and your
+          appointment notes are kept only in this browser&apos;s local
           storage (localStorage). This data is not sent to the Nefes server. Your cookie choice is kept in the same place.
         </p>
         <p>
@@ -49,7 +50,7 @@ export default function PrivacyPage() {
           <li>
             <strong>Visit statistics, optional:</strong> Vercel Web Analytics and Speed Insights, to understand how the site is used and
             how fast it opens. These tools use no cookies; they record aggregate information such as the page address, browser type and
-            country. Your tablet records, hard-moments log, dates or any health information are not sent to these tools. They are not
+            country. Your tablet records, hard-moments log, reasons, notes, dates or any health information are not sent to these tools. They are not
             loaded unless you allow them.
           </li>
         </ul>

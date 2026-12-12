@@ -2,13 +2,19 @@ import { z } from "zod";
 import { isDateKey } from "./time";
 
 export const STORAGE_KEY = "nefes:v1";
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** What was going on when a craving came. Kept short so one tap logs it. */
 export const CRAVING_TRIGGERS = ["coffee", "meal", "stress", "boredom", "alcohol", "social", "waking", "work", "driving", "other"] as const;
 export type CravingTrigger = (typeof CRAVING_TRIGGERS)[number];
 /** Oldest entries are dropped past this, so the store stays small. */
 export const MAX_CRAVINGS = 2000;
+/** "Why I'm quitting": the person's own reasons, shown first on the crisis page. */
+export const MAX_REASONS = 8;
+export const MAX_REASON_LENGTH = 120;
+/** Things the person wants to tell their doctor or pharmacist. */
+export const MAX_NOTES = 50;
+export const MAX_NOTE_LENGTH = 300;
 
 const dateKey = z.string().refine(isDateKey, "Geçerli bir tarih gir.");
 const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Saat SS:DD biçiminde olmalı.");
@@ -69,6 +75,15 @@ export const cravingSchema = z.object({
   trigger: z.enum(CRAVING_TRIGGERS),
 });
 
+export const noteSchema = z.object({
+  id: z.string().min(1).max(64),
+  /** When it was written (epoch ms). */
+  at: z.number().int().nonnegative(),
+  text: z.string().trim().min(1).max(MAX_NOTE_LENGTH),
+});
+
+const reasonSchema = z.string().trim().min(1).max(MAX_REASON_LENGTH);
+
 const baseState = {
   createdAt: z.number().int().nonnegative(),
   profile: profileSchema,
@@ -76,13 +91,19 @@ const baseState = {
   settings: settingsSchema,
 };
 
+const cravingsField = z.array(cravingSchema).max(MAX_CRAVINGS);
+
 export const appStateSchema = z.object({
   version: z.literal(SCHEMA_VERSION),
   ...baseState,
-  cravings: z.array(cravingSchema).max(MAX_CRAVINGS),
+  cravings: cravingsField,
+  reasons: z.array(reasonSchema).max(MAX_REASONS),
+  notes: z.array(noteSchema).max(MAX_NOTES),
 });
 
-/** Version 1 had no craving log. Saved data and backups from it still load. */
+/** Version 2 had no reasons or notes. */
+const appStateV2Schema = z.object({ version: z.literal(2), ...baseState, cravings: cravingsField });
+/** Version 1 had no craving log either. Saved data and backups from both still load. */
 const appStateV1Schema = z.object({ version: z.literal(1), ...baseState });
 
 export type Profile = z.infer<typeof profileSchema>;
@@ -90,6 +111,7 @@ export type DoseEntry = z.infer<typeof doseEntrySchema>;
 export type DayRecord = z.infer<typeof dayRecordSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
 export type Craving = z.infer<typeof cravingSchema>;
+export type Note = z.infer<typeof noteSchema>;
 export type AppState = z.infer<typeof appStateSchema>;
 
 export const defaultSettings: Settings = { notifications: false, scheduled: [], milestonesSeen: [] };
@@ -98,11 +120,9 @@ export const defaultSettings: Settings = { notifications: false, scheduled: [], 
 export function parseAppState(raw: unknown): AppState | null {
   const current = appStateSchema.safeParse(raw);
   if (current.success) return current.data;
+  const v2 = appStateV2Schema.safeParse(raw);
+  if (v2.success) return { ...v2.data, version: SCHEMA_VERSION, reasons: [], notes: [] };
   const v1 = appStateV1Schema.safeParse(raw);
-  if (v1.success) return migrateV1(v1.data);
+  if (v1.success) return { ...v1.data, version: SCHEMA_VERSION, cravings: [], reasons: [], notes: [] };
   return null;
-}
-
-function migrateV1(old: z.infer<typeof appStateV1Schema>): AppState {
-  return { ...old, version: SCHEMA_VERSION, cravings: [] };
 }

@@ -254,3 +254,101 @@ test.describe("hard moments, share card and English", () => {
     expect(await seriousIssues(page)).toEqual([]);
   });
 });
+
+test.describe("reasons, appointment summary and calendar", () => {
+  const seriousIssues = async (page: import("@playwright/test").Page) => {
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    return results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id);
+  };
+
+  test("reasons written in settings show first on the crisis page", async ({ page }) => {
+    await freeze(page, T("2026-03-02", "08:00"));
+    await onboard(page);
+    await page.goto("/kriz");
+    await expect(page.getByRole("link", { name: "Nedenlerimi yaz" })).toBeVisible();
+    await page.getByRole("link", { name: "Nedenlerimi yaz" }).click();
+    await expect(page).toHaveURL(/\/panel\/ayarlar#nedenler$/);
+    const input = page.getByLabel("Yeni neden");
+    await input.fill("Kızımla merdivenleri rahat çıkmak");
+    await page.getByRole("button", { name: "Ekle", exact: true }).click();
+    await input.fill("Para biriktirmek");
+    await input.press("Enter");
+    await input.fill("para biriktirmek");
+    await input.press("Enter");
+    await expect(page.getByText("Bu neden listende zaten var.")).toBeVisible();
+    await page.getByRole("button", { name: "“Para biriktirmek” nedenini yukarı taşı" }).click();
+    expect(await seriousIssues(page)).toEqual([]);
+
+    await page.goto("/kriz");
+    const card = page.getByTestId("reasons-card");
+    await expect(card.getByRole("heading", { name: "Neden bırakıyorum" })).toBeVisible();
+    await expect(card.getByRole("listitem")).toHaveText(["Para biriktirmek", "Kızımla merdivenleri rahat çıkmak"]);
+    const cardTop = (await card.boundingBox())!.y;
+    const timerTop = (await page.getByRole("timer").boundingBox())!.y;
+    expect(cardTop).toBeLessThan(timerTop);
+    expect(await seriousIssues(page)).toEqual([]);
+
+    await page.goto("/en/crisis");
+    await expect(page.getByTestId("reasons-card").getByRole("heading", { name: "Why I'm quitting" })).toBeVisible();
+  });
+
+  test("the appointment summary shows records and notes and prints", async ({ page }) => {
+    await freeze(page, T("2026-03-02", "08:05"));
+    await onboard(page);
+    await page.getByRole("button", { name: "İlk tableti aldım" }).click();
+    await page.getByLabel("Saat").fill("08:00");
+    await page.getByRole("button", { name: "Kaydet" }).click();
+    await page.goto("/kriz");
+    await page.getByRole("button", { name: "Kahve, çay", exact: true }).click();
+
+    await page.goto("/panel/ilerleme");
+    await page.getByRole("link", { name: "Hekim ya da eczacı için özet" }).click();
+    await expect(page.getByRole("heading", { name: "Görüşme özeti", level: 1 })).toBeVisible();
+    await expect(page.getByText(/teşhis koymaz, doz önermez/)).toBeVisible();
+    await expect(page.getByText("1 günde 1 tablet alındı olarak, 0 tablet atlandı olarak işaretlendi.")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Günlere göre tablet kayıtları" }).getByText("08:00")).toBeVisible();
+    await expect(page.getByText("Kahve, çay (1)")).toBeVisible();
+
+    await page.getByLabel("Yeni not").fill("Ağzım kuruyor.");
+    await page.getByRole("button", { name: "Notu ekle" }).click();
+    await expect(page.getByText("Ağzım kuruyor.")).toBeVisible();
+    expect(await seriousIssues(page)).toEqual([]);
+
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByRole("button", { name: "Yazdır ya da PDF olarak kaydet" })).toBeHidden();
+    await expect(page.getByLabel("Yeni not")).toBeHidden();
+    await expect(page.getByText("Ağzım kuruyor.")).toBeVisible();
+    await expect(page.locator(".tabbar")).toBeHidden();
+    await page.emulateMedia({ media: "screen" });
+
+    await page.goto("/en/panel/summary");
+    await expect(page.getByRole("heading", { name: "Summary for your appointment", level: 1 })).toBeVisible();
+    await expect(page.getByText("Ağzım kuruyor.")).toBeVisible();
+    expect(await seriousIssues(page)).toEqual([]);
+  });
+
+  test("the calendar file holds the plan's tablet times", async ({ page }) => {
+    await freeze(page, T("2026-03-02", "06:00"));
+    await onboard(page);
+    await page.goto("/panel/ayarlar#takvim");
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Takvim dosyasını indir (.ics)" }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("nefes-tablet-saatleri.ics");
+    const text = await (await import("node:fs/promises")).readFile((await file.path())!, "utf8");
+    expect(text.startsWith("BEGIN:VCALENDAR")).toBe(true);
+    expect(text.match(/BEGIN:VEVENT/g)?.length).toBe(101);
+    await expect(page.getByText("101 tablet saati içeren dosya indirildi.", { exact: false })).toBeVisible();
+  });
+
+  test("new screens fit a 320px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await freeze(page, T("2026-03-02", "08:00"));
+    await onboard(page);
+    for (const path of ["/panel/ayarlar#nedenler", "/panel/ozet", "/en/panel/summary"]) {
+      await page.goto(path);
+      await page.locator("h1").first().waitFor();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+    }
+  });
+});

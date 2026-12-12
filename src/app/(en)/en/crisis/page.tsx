@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CravingLogger } from "@/components/cravings/CravingLogger";
+import { ReasonsCard } from "@/components/reasons/ReasonsCard";
 import { Breathing } from "@/components/crisis/Breathing";
 import { DelayTimer } from "@/components/crisis/DelayTimer";
 import { pageMetadata } from "@/lib/site";
@@ -20,6 +21,8 @@ export default function CrisisPage() {
       </div>
 
       <div className="stack-lg">
+        <ReasonsCard />
+
         <section className="card" aria-labelledby="k-bekle">
           <h2 id="k-bekle" className="visually-hidden">
             Wait five minutes

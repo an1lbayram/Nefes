@@ -18,7 +18,9 @@ import { addDays, daysBetween, formatLongDate, isDateKey } from "@/lib/time";
 import type { Locale } from "@/lib/i18n";
 import { useLocale } from "../LocaleProvider";
 import { useAppState } from "../useAppState";
+import { ReasonsEditor } from "../reasons/ReasonsEditor";
 import { useReminderSync } from "../useReminderSync";
+import { CalendarExport } from "./CalendarExport";
 import { PlanEditor, PlanTable } from "./PlanEditor";
 import { CorruptState, Loading } from "./States";
 
@@ -201,7 +203,9 @@ function Settings({ state, update, reset }: { state: AppState; update: Update; r
       <div className="stack-lg">
         <ProfileSection state={state} update={update} />
         <PlanSection state={state} update={update} />
+        <ReasonsEditor state={state} update={update} />
         <NotificationSection state={state} update={update} syncError={sync.kind === "error" ? sync.message : null} />
+        <CalendarExport state={state} />
         <DataSection state={state} update={update} reset={reset} />
       </div>
     </div>

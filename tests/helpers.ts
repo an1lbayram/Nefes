@@ -20,6 +20,8 @@ export function makeState(overrides: Partial<AppState["profile"]> = {}): AppStat
     },
     days: {},
     cravings: [],
+    reasons: [],
+    notes: [],
     settings: { ...defaultSettings },
   };
 }

@@ -19,8 +19,8 @@ export default function PrivacyPage() {
       <article className="prose">
         <h2>Cihazında tutulanlar</h2>
         <p>
-          Tedavi başlangıç tarihin, bırakma tarihin, günlük ortalama adet ve paket fiyatı, tablet planın, tablet kayıtların ve zor an
-          günlüğün (istek geldiği saat, şiddeti ve seçtiğin tetikleyici) yalnızca bu tarayıcının yerel depolamasında (localStorage)
+          Tedavi başlangıç tarihin, bırakma tarihin, günlük ortalama adet ve paket fiyatı, tablet planın, tablet kayıtların, zor an
+          günlüğün (istek geldiği saat, şiddeti ve seçtiğin tetikleyici), bırakma nedenlerin ve görüşme notların yalnızca bu tarayıcının yerel depolamasında (localStorage)
           tutulur. Bu veriler Nefes sunucusuna gönderilmez. Çerez tercihin de aynı yerde tutulur.
         </p>
         <p>
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
           <li>
             <strong>Ziyaret istatistikleri, isteğe bağlı:</strong> sitenin nasıl kullanıldığını ve ne kadar hızlı açıldığını anlamak için
             Vercel Web Analytics ve Speed Insights. Bu araçlar çerez kullanmaz; sayfa adresi, tarayıcı türü ve ülke gibi toplu bilgileri
-            kaydeder. Tablet kayıtların, zor an günlüğün, tarihlerin ya da sağlıkla ilgili herhangi bir bilgin bu araçlara gönderilmez. Sen izin vermedikçe
+            kaydeder. Tablet kayıtların, zor an günlüğün, nedenlerin, notların, tarihlerin ya da sağlıkla ilgili herhangi bir bilgin bu araçlara gönderilmez. Sen izin vermedikçe
             yüklenmezler.
           </li>
         </ul>

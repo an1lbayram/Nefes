@@ -2004,3 +2004,127 @@ body:has(.tabbar) .consent-banner {
   border: 1px solid var(--line);
   border-radius: var(--radius-small);
 }
+
+/* Reasons, notes and the appointment summary */
+
+.reasons-card {
+  border-left: 4px solid var(--green);
+}
+
+.reasons-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.reasons-list li + li {
+  margin-top: var(--space-2);
+}
+
+.reason-edit-list,
+.note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reason-edit-list li,
+.note-list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.reason-text,
+.note-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-top: var(--space-2);
+}
+
+.reason-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+.btn-icon {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+}
+
+.input-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.input-row input {
+  min-width: 0;
+  flex: 1;
+}
+
+.input-row .btn {
+  flex-shrink: 0;
+}
+
+textarea.note-input {
+  min-height: 5.5rem;
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+}
+
+.summary-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.summary-facts dt {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.summary-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.summary-printed {
+  display: none;
+}
+
+@media print {
+  .no-print,
+  .reasons-card {
+    display: none !important;
+  }
+
+  .summary-printed {
+    display: block;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #bbb;
+    break-inside: avoid;
+  }
+
+  .summary-page .table-wrap {
+    overflow: visible;
+  }
+
+  .summary-page tr {
+    break-inside: avoid;
+  }
+}

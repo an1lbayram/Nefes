@@ -39,7 +39,7 @@ export const PUBLIC_ROUTES: { key: RouteKey; priority: number }[] = [
 ];
 
 /** Pages that hold only the visitor's own records and are kept out of search. */
-export const PRIVATE_ROUTES: RouteKey[] = ["progress", "settings"];
+export const PRIVATE_ROUTES: RouteKey[] = ["progress", "settings", "summary"];
 
 /** Root metadata for a language's layout. */
 export function rootMetadata(locale: Locale): Metadata {

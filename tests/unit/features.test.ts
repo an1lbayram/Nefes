@@ -75,8 +75,8 @@ describe("craving log", () => {
 
 describe("schema migration", () => {
   const v1 = () => {
-    const { cravings: _drop, ...rest } = recordFirstTablet(makeState(), at(2026, 3, 2, 8), at(2026, 3, 2, 8));
-    void _drop;
+    const { cravings: _c, reasons: _r, notes: _n, ...rest } = recordFirstTablet(makeState(), at(2026, 3, 2, 8), at(2026, 3, 2, 8));
+    void [_c, _r, _n];
     return { ...rest, version: 1 };
   };
 
@@ -84,6 +84,8 @@ describe("schema migration", () => {
     const migrated = parseAppState(v1());
     expect(migrated?.version).toBe(SCHEMA_VERSION);
     expect(migrated?.cravings).toEqual([]);
+    expect(migrated?.reasons).toEqual([]);
+    expect(migrated?.notes).toEqual([]);
     expect(Object.keys(migrated?.days ?? {})).toEqual(["2026-03-02"]);
   });
 

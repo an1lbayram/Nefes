@@ -27,6 +27,9 @@ Bu ihtiyaçtan yola çıkarak Nefes'i geliştirdim. Ama yalnızca kendim için d
 - **İlerleme:** Haftalık ve aylık tablet kayıtları, takip edilen günler, ilk 20 dakikadan 15 yıla kadar kilometre taşları ve her birinde vücutta olanları anlatan kaynaklı küçük kartlar (WHO, NHS, CDC).
 - **Zor an:** Tek dokunuşla 5 dakikalık erteleme sayacı, nefes egzersizi, adım adım yapılacaklar ve ALO 171.
 - **Zor an günlüğü:** Bir zor anı şiddeti ve tetikleyicisiyle tek dokunuşla kaydet. İlerleme sayfası en zor saatleri ve en sık tetikleyicileri gösterir.
+- **Neden bırakıyorum:** Kendi bırakma nedenlerini yaz; zor an sayfasında en üstte görünür.
+- **Görüşme özeti:** Tablet kayıtları, zor anlar ve yan etki ya da soru notların, hekim ya da eczacıya göstermek için yazdırılabilir tek sayfada. Teşhis ya da doz önerisi içermez.
+- **Takvime ekle:** Planındaki tablet saatleri, bildirimlere yedek olarak takvime aktarılan bir `.ics` dosyası. Cihazda oluşturulur.
 - **Paylaşım kartı:** "X gündür sigarasızım" görseli tarayıcıda çizilir, paylaşılır ya da indirilir. Kartta sağlık ya da ilaç bilgisi yoktur.
 - **İki dil:** Türkçe ve İngilizce arayüz (`/en`), bildirim metinleri dahil.
 - **Rehber ve resmî destek:** Yoksunluk, tetikleyiciler, uyku, beslenme, hareket; ALO 171, sigara bırakma poliklinikleri, MHRS. Her bölümde kaynak bağlantısı ve son doğrulama tarihi.
@@ -128,6 +131,9 @@ Nefes grew out of that need. But I didn't want to build it only for myself; I wa
 - **Progress:** weekly and monthly tablet logs, tracked days, milestones from the first 20 minutes to 15 years, each with a small sourced card on what changes in the body (WHO, NHS, CDC).
 - **Hard moments:** one tap to a 5-minute delay timer, a breathing exercise, step-by-step actions and Turkey's free quit line ALO 171.
 - **Craving log:** log a craving's strength and trigger with one tap. The Progress page shows the hardest hours and the most common triggers.
+- **Why I'm quitting:** write your own reasons; they show first on the craving help page.
+- **Appointment summary:** tablet records, hard moments and your notes on side effects or questions, on one printable page for a doctor or pharmacist. No diagnosis, no dose advice.
+- **Add to calendar:** the tablet times from your plan as an `.ics` file, a backup to notifications. Made on the device.
 - **Share card:** an "X days smoke-free" image drawn in the browser, shared or downloaded. It holds no health or medicine details.
 - **Two languages:** Turkish and English (`/en`), notifications included.
 - **Guide and official support:** withdrawal, triggers, sleep, food, activity; ALO 171, smoking cessation clinics, MHRS appointments. Every section shows its sources and the date they were last checked.

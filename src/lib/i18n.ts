@@ -21,6 +21,7 @@ export function isLocale(value: unknown): value is Locale {
 const PATHS: [tr: string, en: string][] = [
   ["/panel/ilerleme", "/en/panel/progress"],
   ["/panel/ayarlar", "/en/panel/settings"],
+  ["/panel/ozet", "/en/panel/summary"],
   ["/panel", "/en/panel"],
   ["/kriz", "/en/crisis"],
   ["/rehber", "/en/guide"],
@@ -30,13 +31,14 @@ const PATHS: [tr: string, en: string][] = [
   ["/", "/en"],
 ];
 
-export type RouteKey = "home" | "panel" | "progress" | "settings" | "crisis" | "guide" | "support" | "nikitabs" | "privacy";
+export type RouteKey = "home" | "panel" | "progress" | "settings" | "summary" | "crisis" | "guide" | "support" | "nikitabs" | "privacy";
 
 const KEYS: Record<RouteKey, string> = {
   home: "/",
   panel: "/panel",
   progress: "/panel/ilerleme",
   settings: "/panel/ayarlar",
+  summary: "/panel/ozet",
   crisis: "/kriz",
   guide: "/rehber",
   support: "/resmi-destek",
