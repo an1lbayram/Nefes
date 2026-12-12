@@ -36,7 +36,7 @@ const TEXT = {
     window: "hardest hours",
     hours: "Time of day",
     hoursSummary: (peak: number, from: string, to: string) =>
-      peak === 0 ? "The hours when hard moments come will show here." : `You logged the most hard moments between ${from} and ${to} (${peak} entries).`,
+      peak === 0 ? "The hours when hard moments come will show here." : `You logged the most hard moments between ${from} and ${to} (${peak} ${peak === 1 ? "entry" : "entries"}).`,
     triggers: "Most common triggers",
     count: (n: number) => `${n} ${n === 1 ? "entry" : "entries"}`,
     tip: (window: string, trigger: string | null) =>

@@ -46,7 +46,7 @@ export function Charts({ state, now }: { state: AppState; now: number }) {
               ? "The hours of the day when you take your tablets will show here."
               : "Tabletleri günün hangi saatlerinde aldığın burada görünecek."
             : en
-              ? `You took the most tablets between ${from} and ${to} (${peak} entries).`
+              ? `You took the most tablets between ${from} and ${to} (${peak} ${peak === 1 ? "entry" : "entries"}).`
               : `En çok ${from} ile ${to} arasında tablet aldın (${peak} kayıt).`
         }
       />
