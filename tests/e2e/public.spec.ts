@@ -59,3 +59,17 @@ test("the reminder API refuses cross-site and malformed requests", async ({ requ
   const forged = await request.post("/api/reminders", { headers: { origin: "https://evil.example" }, data: {} });
   expect(forged.status()).toBe(403);
 });
+
+test("the signature button sits under the logo and in the footer", async ({ page }) => {
+  await page.goto("/");
+  for (const placement of ["header", "footer"]) {
+    const credit = page.getByTestId(`credit-link-${placement}`);
+    await expect(credit).toContainText("<Created by an1lbayram/>");
+    await expect(credit).toContainText("(yeni sekmede açılır)");
+    await expect(credit).toHaveAttribute("href", "https://an1lbayram.vercel.app");
+    await expect(credit).toHaveAttribute("target", "_blank");
+  }
+  const logo = await page.getByRole("link", { name: "Nefes ana sayfa" }).boundingBox();
+  const badge = await page.getByTestId("credit-link-header").boundingBox();
+  expect(logo && badge && badge.y >= logo.y + logo.height - 1).toBe(true);
+});

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
+import { CreditLink } from "./CreditLink";
 
 export function SiteFooter() {
   return (
@@ -30,6 +31,9 @@ export function SiteFooter() {
         <p className="faint">
           Açık kaynak, MIT lisanslı. Nikitabs, Nobel İlaç&apos;ın tescilli markasıdır; Nefes&apos;in Nobel İlaç ile bir bağı yoktur.
         </p>
+        <div className="footer-credit">
+          <CreditLink placement="footer" live />
+        </div>
       </div>
     </footer>
   );
