@@ -73,3 +73,16 @@ test("the signature button sits under the logo and in the footer", async ({ page
   const badge = await page.getByTestId("credit-link-header").boundingBox();
   expect(logo && badge && badge.y >= logo.y + logo.height - 1).toBe(true);
 });
+
+test("the back-to-top button appears after scrolling and returns to the top", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/rehber");
+  const button = page.getByRole("button", { name: "Sayfanın başına dön" });
+  await expect(button).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(button).toBeVisible();
+  await button.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(button).toHaveCount(0);
+  await expect(page.locator("#icerik")).toBeFocused();
+});
