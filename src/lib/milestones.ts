@@ -33,13 +33,16 @@ export interface BodyChange {
 export interface Milestone {
   id: string;
   afterMs: number;
+  /** Whole years after quitting, for milestones counted on the calendar. */
+  years?: number;
   title: Localized;
   note: Localized;
   /** What the sources say tends to change in the body around this time. */
   body?: BodyChange;
 }
 
-const YEAR = 365 * DAY;
+/** An average year, so long milestones land on the same calendar date. */
+const YEAR = Math.round(365.25 * DAY);
 
 /**
  * Ids are stored in settings.milestonesSeen, so existing ids never change.
@@ -213,6 +216,7 @@ export const MILESTONES: Milestone[] = [
   {
     id: "y1",
     afterMs: YEAR,
+    years: 1,
     title: { tr: "1 yıl", en: "1 year" },
     note: { tr: "Bir yıl. Kendini kutlamayı unutma.", en: "One year. Don't forget to celebrate yourself." },
     body: {
@@ -226,6 +230,7 @@ export const MILESTONES: Milestone[] = [
   {
     id: "y5",
     afterMs: 5 * YEAR,
+    years: 5,
     title: { tr: "5 yıl", en: "5 years" },
     note: { tr: "Beş yıl.", en: "Five years." },
     body: {
@@ -239,6 +244,7 @@ export const MILESTONES: Milestone[] = [
   {
     id: "y10",
     afterMs: 10 * YEAR,
+    years: 10,
     title: { tr: "10 yıl", en: "10 years" },
     note: { tr: "On yıl.", en: "Ten years." },
     body: {
@@ -252,6 +258,7 @@ export const MILESTONES: Milestone[] = [
   {
     id: "y15",
     afterMs: 15 * YEAR,
+    years: 15,
     title: { tr: "15 yıl", en: "15 years" },
     note: { tr: "On beş yıl.", en: "Fifteen years." },
     body: {
@@ -278,4 +285,12 @@ export function formatRemaining(ms: number, locale: "tr" | "en"): string {
   if (ms >= DAY) return unit(Math.ceil(ms / DAY), "gün", "day", "days");
   if (ms >= HOUR) return unit(Math.ceil(ms / HOUR), "saat", "hour", "hours");
   return unit(Math.max(1, Math.ceil(ms / MINUTE)), "dakika", "minute", "minutes");
+}
+
+/** When a milestone falls for a given quit moment; yearly ones land on the same calendar date. */
+export function milestoneAt(quitAt: number, milestone: Milestone): number {
+  if (!milestone.years) return quitAt + milestone.afterMs;
+  const date = new Date(quitAt);
+  date.setFullYear(date.getFullYear() + milestone.years);
+  return date.getTime();
 }

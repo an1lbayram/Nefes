@@ -25,7 +25,7 @@ export function BodyCard({ milestone, reached, locale, when }: { milestone: Mile
             {i > 0 ? ", " : ""}
             <a href={HEALTH_SOURCES[id].url} rel="noopener noreferrer" target="_blank">
               {SHORT[id][locale]}
-              <span className="visually-hidden"> · {HEALTH_SOURCES[id].name[locale]} {en ? "(opens in a new tab)" : "(yeni sekmede açılır)"}</span>
+              <span className="visually-hidden"> · {HEALTH_SOURCES[id].name[locale].replace(/^[^·]+·\s*/, "")} {en ? "(opens in a new tab)" : "(yeni sekmede açılır)"}</span>
             </a>
           </span>
         ))}

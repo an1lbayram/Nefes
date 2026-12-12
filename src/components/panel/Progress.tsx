@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { HEALTH_SOURCES, HEALTH_SOURCES_CHECKED, MILESTONES } from "@/lib/milestones";
+import { HEALTH_SOURCES, HEALTH_SOURCES_CHECKED, MILESTONES, milestoneAt } from "@/lib/milestones";
 import { quitInstant } from "@/lib/quit";
 import { computeSavings, formatMoney, formatNumber } from "@/lib/savings";
 import type { AppState } from "@/lib/schema";
@@ -227,8 +227,9 @@ function Progress({ state }: { state: AppState }) {
           <p className="small muted">{t.milestonesLead}</p>
           <ol className="body-cards">
             {MILESTONES.map((m) => {
-              const reached = now >= quitAt + m.afterMs;
-              const date = formatDate(quitAt + m.afterMs, locale);
+              const at = milestoneAt(quitAt, m);
+              const reached = now >= at;
+              const date = new Date(at).getFullYear() === new Date(now).getFullYear() ? formatDate(at, locale) : formatLongDate(at, locale);
               return (
                 <li key={m.id}>
                   {m.body ? (

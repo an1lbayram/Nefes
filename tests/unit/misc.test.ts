@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { noteForDay, DAILY_NOTES, DAILY_NOTES_EN } from "@/lib/messages";
-import { formatRemaining, HEALTH_SOURCES, HEALTH_SOURCES_CHECKED, MILESTONES, nextMilestone, reachedMilestones } from "@/lib/milestones";
+import { formatRemaining, HEALTH_SOURCES, HEALTH_SOURCES_CHECKED, MILESTONES, milestoneAt, nextMilestone, reachedMilestones } from "@/lib/milestones";
 import { quitInstant } from "@/lib/quit";
 import { recordFirstTablet, recordSlot } from "@/lib/doses";
 import { dailyStats, recordedDays, totals } from "@/lib/stats";
@@ -121,5 +121,18 @@ describe("onboarding validation", () => {
   it("refuses a personal plan above the KT", () => {
     const bad = stages.map((s, i) => (i === 0 ? { ...s, maxPerDay: 8 } : s));
     expect(validateOnboarding({ ...base, planChoice: "doctor" }, bad).plan).toBeDefined();
+  });
+});
+
+describe("long milestones", () => {
+  it("land on the same calendar date years later", () => {
+    expect(milestoneAt(1000, MILESTONES[0])).toBe(1000 + MILESTONES[0].afterMs);
+    const quit = new Date(2026, 11, 5, 8, 0).getTime();
+    for (const id of ["y1", "y5", "y10", "y15"]) {
+      const m = MILESTONES.find((x) => x.id === id)!;
+      const at = new Date(milestoneAt(quit, m));
+      expect([at.getMonth(), at.getDate(), at.getHours()]).toEqual([11, 5, 8]);
+      expect(Math.abs(at.getTime() - quit - m.afterMs)).toBeLessThan(2 * DAY);
+    }
   });
 });
