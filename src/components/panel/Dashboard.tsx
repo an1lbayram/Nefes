@@ -7,6 +7,7 @@ import type { AppState } from "@/lib/schema";
 import { formatLongDate } from "@/lib/time";
 import { useNow } from "../useNow";
 import { useReminderSync } from "../useReminderSync";
+import { ChartRings } from "./Charts";
 import { MilestonesCard } from "./MilestonesCard";
 import { QuitCounter } from "./QuitCounter";
 import { SavingsCard } from "./SavingsCard";
@@ -28,6 +29,18 @@ export function Dashboard({ state, update }: { state: AppState; update: (fn: (pr
       <div className="stack">
         <QuitCounter profile={state.profile} now={now} />
         <TabletCard state={state} now={now} update={update} />
+
+        <section className="card stack-sm" aria-labelledby="glance-title">
+          <div className="card-head" style={{ marginBottom: 0 }}>
+            <h2 id="glance-title" style={{ fontSize: "var(--step-2)" }}>
+              Gidişat
+            </h2>
+            <Link href="/panel/ilerleme" className="small">
+              Tüm grafikler
+            </Link>
+          </div>
+          <ChartRings state={state} now={now} />
+        </section>
 
         {!state.settings.notifications ? (
           <div className="notice notice-info">

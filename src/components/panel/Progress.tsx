@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { MILESTONES } from "@/lib/milestones";
 import { quitInstant } from "@/lib/quit";
 import { computeSavings, formatMoney } from "@/lib/savings";
@@ -9,6 +9,7 @@ import { dailyStats, recordedDays, totals } from "@/lib/stats";
 import { formatDate, formatLongDate, formatTime, splitDuration } from "@/lib/time";
 import { useAppState } from "../useAppState";
 import { useNow } from "../useNow";
+import { Charts } from "./Charts";
 import { Loading, NeedsSetup, CorruptState } from "./States";
 
 export function ProgressApp() {
@@ -63,6 +64,8 @@ function Progress({ state }: { state: AppState }) {
           </div>
         </section>
 
+        <Charts state={state} now={now} />
+
         <section className="card stack" aria-labelledby="chart-title">
           <div className="card-head" style={{ marginBottom: 0 }}>
             <h2 id="chart-title" style={{ fontSize: "var(--step-2)" }}>
@@ -78,11 +81,11 @@ function Progress({ state }: { state: AppState }) {
             </div>
           </div>
           <div className="bars" aria-hidden="true">
-            {rows.map((r) => (
+            {rows.map((r, i) => (
               <span
                 key={r.dayKey}
                 className={r.taken === 0 ? "muted-bar" : undefined}
-                style={{ height: `${Math.max(2, (r.taken / peak) * 100)}%` }}
+                style={{ height: `${Math.max(2, (r.taken / peak) * 100)}%`, "--i": i } as CSSProperties}
                 title={`${formatDate(r.dayKey)}: ${r.taken} tablet`}
               />
             ))}

@@ -2,15 +2,16 @@ import { expect, test } from "@playwright/test";
 import { freeze, onboard, T } from "./helpers";
 
 test.describe("onboarding", () => {
-  test("shows validation errors and refuses a quit date after day 5", async ({ page }) => {
+  test("shows validation errors and only informs about a quit date after day 5", async ({ page }) => {
     await freeze(page, T("2026-03-02", "09:00"));
     await page.goto("/panel");
     await page.getByRole("button", { name: "Planı kaydet ve başla" }).click();
     await expect(page.getByText("1 ile 200 arasında bir sayı gir.")).toBeVisible();
     await expect(page.getByText("Devam etmek için bu kutuyu işaretlemelisin.")).toBeVisible();
     await page.getByLabel("Bırakma tarihi").fill("2026-03-08");
+    await expect(page.getByText(/Tarihi istediğin gibi seçebilirsin/)).toBeVisible();
     await page.getByRole("button", { name: "Planı kaydet ve başla" }).click();
-    await expect(page.getByText(/en geç tedavinin 5\. gününde bırakılmalı/)).toBeVisible();
+    await expect(page.getByText(/en geç tedavinin 5\. gününde bırakılmalı/)).toHaveCount(0);
   });
 
   test("a personal plan above the KT cannot be saved", async ({ page }) => {
@@ -142,5 +143,9 @@ test.describe("settings and data", () => {
     await expect(page.getByText("takip edilen gün")).toBeVisible();
     await page.getByText(/tablet kayıtları|Tablet kayıtları|Kayıt geçmişi/).first().click().catch(() => {});
     await expect(page.getByText(/1\. gün · 1 tablet/)).toBeAttached();
+    await expect(page.getByRole("heading", { name: "Grafikler" })).toBeVisible();
+    await expect(page.getByText("1/25", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("img", { name: /toplam 1 tablet kaydı/ })).toBeAttached();
+    await expect(page.getByText(/En çok 08:00 ile 09:00 arasında/).first()).toBeVisible();
   });
 });

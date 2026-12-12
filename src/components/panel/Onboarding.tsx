@@ -38,10 +38,6 @@ export function validateOnboarding(form: Form, stages: PlanStage[]): Errors {
   if (!isDateKey(form.quitDate)) errors.quitDate = "Geçerli bir tarih gir.";
   else if (isDateKey(form.startDate)) {
     const offset = daysBetween(form.startDate, form.quitDate);
-    if (offset > LATEST_QUIT_DAY - 1)
-      errors.quitDate = `Kullanma talimatına göre sigara en geç tedavinin ${LATEST_QUIT_DAY}. gününde bırakılmalı (${formatLongDate(
-        addDays(form.startDate, LATEST_QUIT_DAY - 1),
-      )}). Daha ileri bir tarih seçilemez.`;
     if (offset < -365) errors.quitDate = "Bu tarih tedavi başlangıcından çok önce görünüyor.";
   }
   if (!/^\d{2}:\d{2}$/.test(form.quitTime)) errors.quitTime = "Saat gir.";
@@ -222,7 +218,15 @@ export function Onboarding({ onDone }: { onDone: (state: AppState) => void }) {
                 onChange={(e) => set("quitDate", e.target.value)}
                 {...invalid("quitDate")}
               />
-              {err("quitDate")}
+              {err("quitDate") ??
+                (isDateKey(form.startDate) &&
+                isDateKey(form.quitDate) &&
+                daysBetween(form.startDate, form.quitDate) > LATEST_QUIT_DAY - 1 ? (
+                  <span className="hint">
+                    Bilgi: kullanma talimatı en geç {LATEST_QUIT_DAY}. günü ({formatLongDate(addDays(form.startDate, LATEST_QUIT_DAY - 1))})
+                    öneriyor. Tarihi istediğin gibi seçebilirsin.
+                  </span>
+                ) : null)}
             </div>
             <div className="field">
               <label htmlFor="f-quitTime">Saat</label>

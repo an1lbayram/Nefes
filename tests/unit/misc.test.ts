@@ -67,8 +67,8 @@ describe("onboarding validation", () => {
     expect(validateOnboarding(base, stages)).toEqual({});
   });
 
-  it("refuses a quit date after day 5", () => {
-    expect(validateOnboarding({ ...base, quitDate: "2026-03-07" }, stages).quitDate).toContain("5. gün");
+  it("allows a quit date after day 5 (the user decides)", () => {
+    expect(validateOnboarding({ ...base, quitDate: "2026-03-20" }, stages).quitDate).toBeUndefined();
   });
 
   it("requires the confirmation and sane numbers", () => {

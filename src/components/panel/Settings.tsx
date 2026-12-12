@@ -86,13 +86,6 @@ function ProfileSection({ state, update }: { state: AppState; update: Update }) 
       setMessage({ ok: false, text: "Tarihleri kontrol et." });
       return;
     }
-    if (daysBetween(form.startDate, form.quitDate) > LATEST_QUIT_DAY - 1) {
-      setMessage({
-        ok: false,
-        text: `Kullanma talimatına göre bırakma tarihi en geç ${formatLongDate(addDays(form.startDate, LATEST_QUIT_DAY - 1))} olabilir.`,
-      });
-      return;
-    }
     const next = parseAppState({
       ...state,
       profile: {
@@ -132,6 +125,12 @@ function ProfileSection({ state, update }: { state: AppState; update: Update }) 
           <div className="field">
             <label htmlFor="s-quit">Bırakma tarihi</label>
             <input id="s-quit" type="date" value={form.quitDate} onChange={(e) => set("quitDate", e.target.value)} />
+            {isDateKey(form.startDate) && isDateKey(form.quitDate) && daysBetween(form.startDate, form.quitDate) > LATEST_QUIT_DAY - 1 ? (
+              <span className="hint">
+                Bilgi: kullanma talimatı en geç {LATEST_QUIT_DAY}. günü ({formatLongDate(addDays(form.startDate, LATEST_QUIT_DAY - 1))})
+                öneriyor. Tarihi istediğin gibi seçebilirsin.
+              </span>
+            ) : null}
           </div>
           <div className="field">
             <label htmlFor="s-quit-time">Bırakma saati</label>
