@@ -33,6 +33,8 @@ Bu ihtiyaçtan yola çıkarak Nefes'i geliştirdim. Ama yalnızca kendim için d
 | --- | --- | --- |
 | ![Bugün paneli](docs/screenshots/panel.png) | ![Zor an sayfası](docs/screenshots/zor-an.png) | ![İlerleme sayfası](docs/screenshots/ilerleme.png) |
 
+Ekran görüntüleri canlı sitede, örnek verilerle alındı.
+
 ### Sağlık bilgilendirmesi
 
 Nefes bir sağlık hizmeti değildir ve doktor ya da eczacı yerine geçmez. Uygulamadaki plan, Nikitabs'ın resmî kullanma talimatından (22.12.2022) alınmıştır; kişisel tedavi planını hekiminiz veya eczacınız belirler. Doz artırma, azaltma veya telafi önerisi yapılmaz. Ciddi bir yan etki fark ederseniz ilacı bırakıp bir sağlık profesyoneline başvurun. Acil durumda **112**'yi arayın.
@@ -124,6 +126,8 @@ Nefes grew out of that need. But I didn't want to build it only for myself; I wa
 - **Hard moments:** one tap to a 5-minute delay timer, a breathing exercise, step-by-step actions and Turkey's free quit line ALO 171.
 - **Guide and official support:** withdrawal, triggers, sleep, food, activity; ALO 171, smoking cessation clinics, MHRS appointments. Every section shows its sources and the date they were last checked.
 - **Installable:** works as a PWA and opens offline.
+
+Screenshots (taken on the live site with sample data): [today](docs/screenshots/panel.png), [hard moment](docs/screenshots/zor-an.png), [progress](docs/screenshots/ilerleme.png).
 
 The interface is in Turkish, since the medicine and the support services it covers are in Turkey.
 
