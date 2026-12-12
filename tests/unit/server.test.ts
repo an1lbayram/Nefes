@@ -9,7 +9,10 @@ describe("crypto", () => {
   it("seals and opens", () => {
     const value = { endpoint: "https://fcm.googleapis.com/fcm/send/x", keys: { p256dh: "a", auth: "b" } };
     const sealed = seal(value, key);
-    expect(sealed).not.toContain("fcm");
+    // Random base64url output can contain short words by chance, so check
+    // for the plaintext itself and for its base64url form.
+    expect(sealed).not.toContain("fcm.googleapis.com");
+    expect(sealed).not.toContain(Buffer.from(JSON.stringify(value)).toString("base64url").slice(0, 24));
     expect(open(sealed, key)).toEqual(value);
   });
 
