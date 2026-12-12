@@ -157,3 +157,37 @@ test.describe("settings and data", () => {
     await expect(page.getByText(/En çok 08:00 ile 09:00 arasında/).first()).toBeVisible();
   });
 });
+
+test.describe("narrow screens", () => {
+  test.use({ viewport: { width: 320, height: 700 } });
+
+  const noOverflow = async (page: import("@playwright/test").Page) => {
+    const offenders = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      return [...document.querySelectorAll("input, select, textarea, button")]
+        .filter((el) => (el as HTMLElement).offsetParent !== null)
+        .filter((el) => {
+          const box = el.getBoundingClientRect();
+          const card = el.closest(".card");
+          const limit = card ? card.getBoundingClientRect().right : width;
+          return box.right > limit + 0.5;
+        })
+        .map((el) => el.id || el.getAttribute("name") || el.tagName);
+    });
+    expect(offenders).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  };
+
+  test("form fields stay inside their cards at 320px", async ({ page }) => {
+    await freeze(page, T("2026-03-02", "09:00"));
+    await page.goto("/panel");
+    await page.getByRole("heading", { name: "Planını birlikte kuralım" }).waitFor();
+    await noOverflow(page);
+    await page.getByRole("radio", { name: /Hekimimin verdiği plan/ }).check();
+    await noOverflow(page);
+    await onboard(page);
+    await page.goto("/panel/ayarlar");
+    await page.getByRole("heading", { name: "Ayarlar", exact: true }).waitFor();
+    await noOverflow(page);
+  });
+});
