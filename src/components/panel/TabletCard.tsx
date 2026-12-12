@@ -162,6 +162,10 @@ export function TabletCard({
                 <div className="notice">
                   <p>Bugünün üst sınırına ulaşıldı. Bugün başka tablet kaydedilemez; sıradaki kayıt yarın sabah.</p>
                 </div>
+              ) : !day.nextSlot ? (
+                <div className="notice">
+                  <p>Bugün için planlı başka saat kalmadı. Yeni takip günü sabah 04:00&apos;te başlar.</p>
+                </div>
               ) : day.nextSlot ? (
                 <p aria-live="polite">
                   {day.nextSlot.dueAt <= now ? (
@@ -176,7 +180,7 @@ export function TabletCard({
                 </p>
               ) : null}
 
-              {!day.maxReached && (
+              {!day.maxReached && day.nextSlot && (
                 <div className="grid grid-2">
                   <button type="button" className="btn btn-primary btn-large" onClick={() => open({ kind: "take" })}>
                     Aldım
@@ -192,7 +196,7 @@ export function TabletCard({
                   </button>
                 </div>
               )}
-              {!day.maxReached && !canSkip && (
+              {!day.maxReached && day.nextSlot && !canSkip && (
                 <p id="skip-hint" className="small faint">
                   &quot;Almadım&quot; yalnızca planlı saati gelmiş bir kayıt için seçilebilir.
                 </p>
