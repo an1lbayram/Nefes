@@ -161,7 +161,8 @@ function Progress({ state }: { state: AppState }) {
             ))}
           </div>
           <p className="small faint">{t.lastDays(range, rows.reduce((n, r) => n + r.taken, 0))}</p>
-          <div className="table-wrap">
+          {/* Focusable so keyboard users can scroll it when it is wider than the screen. */}
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t.caption(range)}>
             <table>
               <caption className="visually-hidden">{t.caption(range)}</caption>
               <thead>

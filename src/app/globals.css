@@ -327,8 +327,12 @@ main {
   color: var(--green);
 }
 
-.header-links {
+.site-header nav {
   display: none;
+}
+
+.header-links {
+  display: flex;
   gap: var(--space-5);
   font-size: var(--step--1);
 }
@@ -344,9 +348,11 @@ main {
   text-decoration: underline;
 }
 
+/* The links show from 760px; below that the empty nav would still take a
+   flex gap and push the language switch 2px past a 320px screen. */
 @media (min-width: 760px) {
-  .header-links {
-    display: flex;
+  .site-header nav {
+    display: block;
   }
 }
 
@@ -807,6 +813,11 @@ fieldset {
 
 .table-wrap {
   overflow-x: auto;
+}
+
+.table-wrap:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
 }
 
 table {
