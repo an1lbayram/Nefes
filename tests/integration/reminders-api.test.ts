@@ -103,6 +103,19 @@ describe("POST /api/reminders", () => {
     pushStatus = null;
     await expect(captured!({ ...message, sub: "broken.payload.x" })).resolves.toBeUndefined();
   });
+
+  it("keeps the interface language for the notification text", async () => {
+    const { POST } = await import("@/app/api/reminders/route");
+    await import("@/app/api/queues/reminder/route");
+    const now = Date.now();
+    await POST(post("https://nefes.example/api/reminders", { subscription, lang: "en", reminders: [{ id: "2026-03-02#1", at: now + 60_000 }] }));
+    expect(sent[0].payload).toMatchObject({ lang: "en" });
+    await captured!({ ...sent[0].payload, at: now });
+    const body = JSON.parse(pushes[0].body);
+    expect(body.url).toBe("/en/panel");
+    expect(body.body).toMatch(/^It's time to check in/);
+    expect((await POST(post("https://nefes.example/api/reminders", { subscription, lang: "de", reminders: [] }))).status).toBe(400);
+  });
 });
 
 describe("POST /api/reminders/test", () => {
@@ -113,5 +126,12 @@ describe("POST /api/reminders/test", () => {
     expect(res.status).toBe(200);
     expect(pushes).toHaveLength(1);
     expect((await POST(post("https://nefes.example/api/reminders/test", { subscription }, "https://evil.example"))).status).toBe(403);
+  });
+
+  it("sends the test push in English when asked", async () => {
+    const { POST } = await import("@/app/api/reminders/test/route");
+    pushes.length = 0;
+    await POST(post("https://nefes.example/api/reminders/test", { subscription, lang: "en" }));
+    expect(JSON.parse(pushes[0].body).url).toBe("/en/panel/settings");
   });
 });

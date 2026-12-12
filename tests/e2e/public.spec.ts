@@ -2,15 +2,17 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const PAGES = ["/", "/kriz", "/rehber", "/resmi-destek", "/nikitabs", "/gizlilik", "/panel"];
+const EN_PAGES = ["/en", "/en/crisis", "/en/guide", "/en/support", "/en/nikitabs", "/en/privacy", "/en/panel"];
 
-for (const path of PAGES) {
+for (const path of [...PAGES, ...EN_PAGES]) {
   test(`${path} renders with metadata and no serious accessibility issues`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page).toHaveTitle(/Nefes/);
     expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toBeTruthy();
-    expect(await page.locator("html").getAttribute("lang")).toBe("tr");
+    expect(await page.locator("html").getAttribute("lang")).toBe(path.startsWith("/en") ? "en" : "tr");
+    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(serious, JSON.stringify(serious.map((v) => [v.id, v.nodes.map((n) => n.target)]), null, 2)).toEqual([]);
@@ -85,4 +87,20 @@ test("the back-to-top button appears after scrolling and returns to the top", as
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(button).toHaveCount(0);
   await expect(page.locator("#icerik")).toBeFocused();
+});
+
+test("the language switch keeps the same page", async ({ page }) => {
+  await page.goto("/kriz");
+  await page.getByTestId("language-switch").first().click();
+  await expect(page).toHaveURL(/\/en\/crisis$/);
+  expect(await page.locator("html").getAttribute("lang")).toBe("en");
+  await expect(page.getByRole("button", { name: "Start the breathing exercise" })).toBeVisible();
+  await page.getByTestId("language-switch").first().click();
+  await expect(page).toHaveURL(/\/kriz$/);
+});
+
+test("the sitemap lists both languages", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain("/en/crisis");
+  expect(sitemap).toContain('hreflang="tr"');
 });

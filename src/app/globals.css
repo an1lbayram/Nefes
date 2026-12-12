@@ -350,6 +350,25 @@ main {
   }
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lang-switch:hover,
+.lang-switch:focus-visible {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+
 /* Bottom navigation for the app area */
 
 .tabbar {
@@ -385,6 +404,7 @@ main {
   min-height: var(--nav-height);
   font-size: 0.75rem;
   color: var(--ink-faint);
+  text-align: center;
   text-decoration: none;
 }
 
@@ -1275,6 +1295,8 @@ dialog {
   color: var(--ink);
   padding: var(--space-5);
   width: min(28rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
 }
 
 dialog::backdrop {
@@ -1755,4 +1777,219 @@ body:has(.tabbar) .consent-banner {
   from {
     stroke-dashoffset: var(--ring-c);
   }
+}
+
+/* Craving log */
+
+.scale legend,
+.trigger-set legend {
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.scale-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.scale-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--paper-raised);
+  cursor: pointer;
+  text-align: center;
+}
+
+.scale-option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.scale-option:has(input:checked) {
+  border-color: var(--green);
+  background: var(--green-tint);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+.scale-option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.scale-number {
+  font-family: var(--font-serif);
+  font-size: var(--step-2);
+  line-height: 1;
+}
+
+.scale-label {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.trigger-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@media (min-width: 560px) {
+  .trigger-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.trigger-btn {
+  padding: var(--space-2) var(--space-3);
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.craving-status:empty {
+  display: none;
+}
+
+.craving-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.craving-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--step--1);
+}
+
+.craving-list li + li {
+  margin-top: 0;
+}
+
+.craving-list .btn {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0;
+}
+
+/* Craving hours reuse the hour chart in the clay tone */
+
+.hours-clay .hour:not(.hour-empty) {
+  background: var(--clay);
+}
+
+.rank-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.rank-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--step--1);
+}
+
+.rank-list li + li {
+  margin-top: var(--space-2);
+}
+
+.rank-bar {
+  display: block;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--paper-sunk);
+  overflow: hidden;
+}
+
+.rank-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+
+/* Milestone body-change cards */
+
+.body-cards {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 560px) {
+  .body-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.body-cards li + li {
+  margin-top: 0;
+}
+
+.body-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--paper-raised);
+}
+
+.body-card.is-reached {
+  border-left-color: var(--green);
+  background: var(--green-tint);
+}
+
+.body-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.body-card-head strong {
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+}
+
+.body-card p {
+  margin: 0;
+  font-size: var(--step--1);
+}
+
+/* Share card preview */
+
+.share-preview {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
 }

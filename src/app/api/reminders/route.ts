@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       planned.map((r) =>
         send<QueuedReminder>(
           REMINDER_TOPIC,
-          { sub: sealedSub, id: r.id, at: r.at },
+          { sub: sealedSub, id: r.id, at: r.at, lang: parsed.data.lang ?? "tr" },
           {
             delaySeconds: r.delaySeconds,
             retentionSeconds: Math.min(604_800, r.delaySeconds + 3 * 3600),

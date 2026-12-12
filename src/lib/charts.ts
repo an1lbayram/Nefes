@@ -1,3 +1,4 @@
+import type { Localized } from "./i18n";
 import { MILESTONES } from "./milestones";
 import { stageForDay, TREATMENT_DAYS } from "./plan";
 import { quitInstant } from "./quit";
@@ -65,7 +66,7 @@ export function adherence(state: AppState): Adherence {
 }
 
 export interface MilestoneProgress {
-  title: string;
+  title: Localized;
   /** 0..1 of the way from the previous milestone (or the quit moment). */
   share: number;
   reachedAll: boolean;

@@ -58,8 +58,11 @@ export function allows(consent: Consent | null, category: ConsentCategory): bool
   return consent?.[category] === true;
 }
 
-const DECIDED_FORMAT = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
+const DECIDED_FORMAT = {
+  tr: new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" }),
+  en: new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short", hourCycle: "h23" }),
+};
 
-export function formatDecidedAt(decidedAt: string): string {
-  return DECIDED_FORMAT.format(new Date(decidedAt));
+export function formatDecidedAt(decidedAt: string, locale: "tr" | "en" = "tr"): string {
+  return DECIDED_FORMAT[locale].format(new Date(decidedAt));
 }

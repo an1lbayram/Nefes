@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
+import { useLocale } from "./LocaleProvider";
 
 /** Shown once the page has been scrolled more than this many viewport heights. */
 const SHOW_AFTER = 1;
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
+  const label = useLocale() === "en" ? "Back to top" : "Sayfanın başına dön";
 
   useEffect(() => {
     let frame = 0;
@@ -48,8 +50,8 @@ export function BackToTop() {
       type="button"
       className="back-to-top"
       onClick={toTop}
-      aria-label="Sayfanın başına dön"
-      title="Sayfanın başına dön"
+      aria-label={label}
+      title={label}
       data-testid="back-to-top"
     >
       <Icon name="arrowUp" />

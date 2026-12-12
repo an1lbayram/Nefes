@@ -35,16 +35,40 @@ export function exportState(state: AppState): string {
   return JSON.stringify({ app: "nefes", exportedAt: new Date().toISOString(), data: state }, null, 2);
 }
 
+const IMPORT_ERRORS = {
+  unreadable: {
+    tr: "Dosya okunamadı. Nefes'ten dışa aktarılmış bir JSON dosyası seç.",
+    en: "The file could not be read. Choose a JSON file exported from Nefes.",
+  },
+  invalid: { tr: "Dosyadaki veri beklenen biçimde değil.", en: "The data in the file is not in the expected format." },
+} as const;
+
+/** An import error whose message is Turkish; importErrorText() gives either language. */
+export class ImportError extends Error {
+  readonly code: keyof typeof IMPORT_ERRORS;
+  constructor(code: keyof typeof IMPORT_ERRORS) {
+    super(IMPORT_ERRORS[code].tr);
+    this.code = code;
+    this.name = "ImportError";
+  }
+}
+
+export function importErrorText(error: unknown, locale: "tr" | "en"): string {
+  if (error instanceof ImportError) return IMPORT_ERRORS[error.code][locale];
+  return locale === "en" ? "The file could not be loaded." : "Dosya yüklenemedi.";
+}
+
+/** Reads a backup file. Backups from schema version 1 are migrated on the way in. */
 export function importState(text: string): AppState {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error("Dosya okunamadı. Nefes'ten dışa aktarılmış bir JSON dosyası seç.");
+    throw new ImportError("unreadable");
   }
   const candidate =
     parsed && typeof parsed === "object" && "data" in parsed ? (parsed as { data: unknown }).data : parsed;
   const state = parseAppState(candidate);
-  if (!state) throw new Error("Dosyadaki veri beklenen biçimde değil.");
+  if (!state) throw new ImportError("invalid");
   return state;
 }

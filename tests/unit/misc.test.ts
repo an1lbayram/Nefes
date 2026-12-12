@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { noteForDay, DAILY_NOTES } from "@/lib/messages";
-import { MILESTONES, nextMilestone, reachedMilestones } from "@/lib/milestones";
+import { noteForDay, DAILY_NOTES, DAILY_NOTES_EN } from "@/lib/messages";
+import { formatRemaining, HEALTH_SOURCES, HEALTH_SOURCES_CHECKED, MILESTONES, nextMilestone, reachedMilestones } from "@/lib/milestones";
 import { quitInstant } from "@/lib/quit";
 import { recordFirstTablet, recordSlot } from "@/lib/doses";
 import { dailyStats, recordedDays, totals } from "@/lib/stats";
@@ -13,10 +13,45 @@ describe("milestones", () => {
   it("are ordered and reached in order", () => {
     const times = MILESTONES.map((m) => m.afterMs);
     expect([...times].sort((a, b) => a - b)).toEqual(times);
+    expect(new Set(MILESTONES.map((m) => m.id)).size).toBe(MILESTONES.length);
     expect(reachedMilestones(0)).toEqual([]);
-    expect(nextMilestone(0)?.id).toBe("d1");
-    expect(reachedMilestones(3 * DAY + HOUR).map((m) => m.id)).toEqual(["d1", "d3"]);
-    expect(nextMilestone(400 * DAY)).toBeNull();
+    expect(nextMilestone(0)?.id).toBe("m20");
+    expect(reachedMilestones(3 * DAY + HOUR).map((m) => m.id)).toEqual(["m20", "h1", "h8", "d1", "h48", "d3"]);
+    expect(nextMilestone(400 * DAY)?.id).toBe("y5");
+    expect(nextMilestone(16 * 366 * DAY)).toBeNull();
+  });
+
+  it("keep the ids that earlier versions stored as seen", () => {
+    const ids = MILESTONES.map((m) => m.id);
+    for (const id of ["d1", "d3", "w1", "w2", "d25", "m1", "m3", "m6", "y1"]) expect(ids).toContain(id);
+  });
+
+  it("give every body change in both languages with an official source", () => {
+    const withBody = MILESTONES.filter((m) => m.body);
+    expect(withBody.length).toBeGreaterThanOrEqual(12);
+    for (const m of MILESTONES) {
+      expect(m.title.tr && m.title.en && m.note.tr && m.note.en).toBeTruthy();
+      if (!m.body) continue;
+      expect(m.body.text.tr.length).toBeGreaterThan(20);
+      expect(m.body.text.en.length).toBeGreaterThan(20);
+      expect(m.body.sources.length).toBeGreaterThan(0);
+      for (const id of m.body.sources) expect(HEALTH_SOURCES[id].url).toMatch(/^https:\/\/www\.(who\.int|nhs\.uk|cdc\.gov)\//);
+    }
+    expect(HEALTH_SOURCES_CHECKED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("never mention doses or medicine on the body cards", () => {
+    for (const m of MILESTONES) {
+      const text = `${m.body?.text.tr ?? ""} ${m.note.tr}`.toLowerCase();
+      expect(text).not.toMatch(/doz|tablet|ilaç|nikitabs/);
+      const en = `${m.body?.text.en ?? ""} ${m.note.en}`.toLowerCase();
+      expect(en).not.toMatch(/dose|tablet|medicine|nikitabs/);
+    }
+  });
+
+  it("formats the time left in both languages", () => {
+    expect(formatRemaining(2 * DAY + 3 * HOUR, "tr")).toMatch(/gün/);
+    expect(formatRemaining(2 * DAY + 3 * HOUR, "en")).toMatch(/day/);
   });
 });
 
@@ -25,6 +60,13 @@ describe("daily notes", () => {
     const d = new Date(2026, 2, 5);
     expect(noteForDay(d)).toBe(noteForDay(new Date(2026, 2, 5, 23)));
     for (const note of DAILY_NOTES) expect(note.toLowerCase()).not.toMatch(/sigara|tütün|nikotin|duman/);
+  });
+
+  it("have an English note for every Turkish one, without trigger words", () => {
+    expect(DAILY_NOTES_EN).toHaveLength(DAILY_NOTES.length);
+    const d = new Date(2026, 2, 5);
+    expect(DAILY_NOTES_EN).toContain(noteForDay(d, "en"));
+    for (const note of DAILY_NOTES_EN) expect(note.toLowerCase()).not.toMatch(/smok|cigarette|tobacco|nicotine/);
   });
 });
 

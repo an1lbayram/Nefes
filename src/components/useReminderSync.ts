@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { diffReminders, desiredReminders } from "@/lib/reminder-plan";
 import type { AppState } from "@/lib/schema";
 import { getSubscription, pushSupport, renewSubscription, scheduleReminders } from "@/lib/push-client";
+import { useLocale } from "./LocaleProvider";
 
 export type SyncState = { kind: "idle" } | { kind: "ok"; queued: number } | { kind: "error"; message: string };
 
@@ -13,6 +14,7 @@ export type SyncState = { kind: "idle" } | { kind: "ok"; queued: number } | { ki
  */
 export function useReminderSync(state: AppState | null, update: (fn: (prev: AppState) => AppState) => void): SyncState {
   const [sync, setSync] = useState<SyncState>({ kind: "idle" });
+  const locale = useLocale();
   const running = useRef(false);
   const [tick, setTick] = useState(0);
 
@@ -48,19 +50,22 @@ export function useReminderSync(state: AppState | null, update: (fn: (prev: AppS
         let subscription = await getSubscription();
         if (diff.mustRenew || !subscription) subscription = await renewSubscription();
         if (!subscription) throw new Error("Bildirim aboneliği kurulamadı.");
-        await scheduleReminders(subscription, diff.toSchedule);
+        await scheduleReminders(subscription, diff.toSchedule, locale);
         update((prev) => ({ ...prev, settings: { ...prev.settings, scheduled: diff.next } }));
         setSync({ kind: "ok", queued: diff.next.length });
       } catch {
         setSync({
           kind: "error",
-          message: "Hatırlatmalar sunucuya iletilemedi. Bağlantını kontrol et; sayfayı tekrar açtığında yeniden denenir.",
+          message:
+            locale === "en"
+              ? "Reminders couldn't reach the server. Check your connection; it will try again when you open the page."
+              : "Hatırlatmalar sunucuya iletilemedi. Bağlantını kontrol et; sayfayı tekrar açtığında yeniden denenir.",
         });
       } finally {
         running.current = false;
       }
     })();
-  }, [state, update, tick]);
+  }, [state, update, tick, locale]);
 
   return sync;
 }

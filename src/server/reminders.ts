@@ -48,15 +48,26 @@ export const scheduleRequestSchema = z.object({
       }),
     )
     .max(MAX_REMINDERS_PER_REQUEST),
+  /** Interface language for the notification text; older clients send none. */
+  lang: z.enum(["tr", "en"]).optional(),
+});
+
+export const testRequestSchema = z.object({
+  subscription: subscriptionSchema,
+  lang: z.enum(["tr", "en"]).optional(),
 });
 
 export type PushSubscriptionJSON = z.infer<typeof subscriptionSchema>;
 export type ScheduleRequest = z.infer<typeof scheduleRequestSchema>;
 
+export type NotificationLang = "tr" | "en";
+
 export interface QueuedReminder {
   sub: string; // sealed subscription
   id: string;
   at: number;
+  /** Missing on messages queued before English was added. */
+  lang?: NotificationLang;
 }
 
 /** Splits requested reminders into those that can be queued and how long to wait. */
@@ -66,15 +77,31 @@ export function planDelays(reminders: ScheduleRequest["reminders"], now: number)
     .map((r) => ({ ...r, delaySeconds: Math.max(0, Math.round((r.at - now) / 1000)) }));
 }
 
+const REMINDER_TEXT: Record<NotificationLang, { body: string; url: string }> = {
+  tr: { body: "Takip zamanın geldi. Günlük planını kontrol etmek ister misin?", url: "/panel" },
+  en: { body: "It's time to check in. Would you like to look at today's plan?", url: "/en/panel" },
+};
+
+const TEST_TEXT: Record<NotificationLang, { body: string; url: string }> = {
+  tr: { body: "Bildirimler çalışıyor. Hatırlatmalar bu şekilde görünecek.", url: "/panel/ayarlar" },
+  en: { body: "Notifications are working. Reminders will look like this.", url: "/en/panel/settings" },
+};
+
 /** Neutral wording on purpose: no product or habit words on a lock screen. */
-export function notificationPayload(id: string, at: number) {
+export function notificationPayload(id: string, at: number, lang: NotificationLang = "tr") {
+  const text = REMINDER_TEXT[lang] ?? REMINDER_TEXT.tr;
   return {
     title: "Nefes",
-    body: "Takip zamanın geldi. Günlük planını kontrol etmek ister misin?",
+    body: text.body,
     tag: `slot-${id}`,
-    url: "/panel",
+    url: text.url,
     at,
   };
+}
+
+export function testPayload(lang: NotificationLang = "tr") {
+  const text = TEST_TEXT[lang] ?? TEST_TEXT.tr;
+  return { title: "Nefes", body: text.body, tag: "test", url: text.url };
 }
 
 export function isStale(at: number, now: number): boolean {

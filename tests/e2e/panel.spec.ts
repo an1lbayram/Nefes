@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { freeze, onboard, T } from "./helpers";
 
@@ -189,5 +190,67 @@ test.describe("narrow screens", () => {
     await page.goto("/panel/ayarlar");
     await page.getByRole("heading", { name: "Ayarlar", exact: true }).waitFor();
     await noOverflow(page);
+  });
+});
+
+test.describe("hard moments, share card and English", () => {
+  const seriousIssues = async (page: import("@playwright/test").Page) => {
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+    return results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id);
+  };
+
+  test("a craving logged on the crisis page shows on the progress page in both languages", async ({ page }) => {
+    await freeze(page, T("2026-03-02", "08:00"));
+    await onboard(page);
+    await page.goto("/kriz");
+    await page.getByRole("radio", { name: /Güçlü/ }).first().check();
+    await page.getByRole("button", { name: "Stres", exact: true }).click();
+    await expect(page.getByText(/Kaydedildi: Stres, güçlü/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Stres kaydını sil/ })).toBeVisible();
+    expect(await seriousIssues(page)).toEqual([]);
+
+    await page.goto("/panel/ilerleme#zor-anlar");
+    await expect(page.getByRole("heading", { name: "Zor anlar" })).toBeVisible();
+    await expect(page.locator("#zor-anlar").getByText("Stres").first()).toBeVisible();
+
+    await page.goto("/en/panel/progress");
+    await expect(page.getByRole("heading", { name: "Hard moments" })).toBeVisible();
+    await expect(page.locator("#zor-anlar").getByText("Stress").first()).toBeVisible();
+    expect(await seriousIssues(page)).toEqual([]);
+  });
+
+  test("undo removes a craving entry", async ({ page }) => {
+    await freeze(page, T("2026-03-02", "08:00"));
+    await onboard(page);
+    await page.goto("/kriz");
+    await page.getByRole("button", { name: "Yemek sonrası", exact: true }).click();
+    await page.getByRole("button", { name: "Geri al" }).click();
+    await expect(page.getByText("Kayıt geri alındı.")).toBeVisible();
+    await expect(page.getByRole("button", { name: /kaydını sil/ })).toHaveCount(0);
+  });
+
+  test("the share card downloads an image with no health details", async ({ page }) => {
+    await freeze(page, T("2026-03-02", "08:00"));
+    await onboard(page);
+    await page.clock.setFixedTime(T("2026-03-12", "08:00"));
+    await page.goto("/panel/ilerleme");
+    await page.getByRole("button", { name: "Paylaşım kartı oluştur" }).first().click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText(/Sağlık ya da ilaç bilgisi eklenmez/)).toBeVisible();
+    const download = page.waitForEvent("download");
+    await dialog.getByRole("button", { name: "Görseli indir" }).click();
+    expect((await download).suggestedFilename()).toMatch(/^nefes-\d+-gun\.png$/);
+  });
+
+  test("the English dashboard works at 320px", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await freeze(page, T("2026-03-02", "08:00"));
+    await onboard(page);
+    await page.goto("/en/panel");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Log this moment" }).or(page.getByRole("heading", { name: "Log this moment" }))).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await seriousIssues(page)).toEqual([]);
   });
 });

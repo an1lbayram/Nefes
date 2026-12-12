@@ -1,10 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "../LocaleProvider";
 
 const DURATION = 5 * 60;
 
+const TEXT = {
+  tr: {
+    done: "Beş dakika geçti. İstek hâlâ güçlüyse bir sonraki adıma geç ya da bir yakınını ara.",
+    running: "Çoğu istek birkaç dakika içinde zirve yapıp azalır. Sadece bekle.",
+    idle: "İstek geldiğinde hemen karar verme. Beş dakika bekle.",
+    start: "5 dakikayı başlat",
+    resume: "Devam et",
+    pause: "Duraklat",
+    reset: "Sıfırla",
+  },
+  en: {
+    done: "Five minutes have passed. If the urge is still strong, move on to the next step or call someone close to you.",
+    running: "Most urges peak within a few minutes and then ease. Just wait.",
+    idle: "When an urge comes, don't decide straight away. Wait five minutes.",
+    start: "Start 5 minutes",
+    resume: "Resume",
+    pause: "Pause",
+    reset: "Reset",
+  },
+} as const;
+
 export function DelayTimer() {
+  const t = TEXT[useLocale()];
   const [left, setLeft] = useState(DURATION);
   const [running, setRunning] = useState(false);
 
@@ -31,21 +54,17 @@ export function DelayTimer() {
         {minutes}:{String(seconds).padStart(2, "0")}
       </p>
       <p className="muted" aria-live="polite">
-        {done
-          ? "Beş dakika geçti. İstek hâlâ güçlüyse bir sonraki adıma geç ya da bir yakınını ara."
-          : running
-            ? "Çoğu istek birkaç dakika içinde zirve yapıp azalır. Sadece bekle."
-            : "İstek geldiğinde hemen karar verme. Beş dakika bekle."}
+        {done ? t.done : running ? t.running : t.idle}
       </p>
       <div className="row" style={{ justifyContent: "center" }}>
         {!running && !done && (
           <button type="button" className="btn btn-primary btn-large" onClick={() => setRunning(true)}>
-            {left === DURATION ? "5 dakikayı başlat" : "Devam et"}
+            {left === DURATION ? t.start : t.resume}
           </button>
         )}
         {running && (
           <button type="button" className="btn btn-large" onClick={() => setRunning(false)}>
-            Duraklat
+            {t.pause}
           </button>
         )}
         {(done || left !== DURATION) && (
@@ -57,7 +76,7 @@ export function DelayTimer() {
               setLeft(DURATION);
             }}
           >
-            Sıfırla
+            {t.reset}
           </button>
         )}
       </div>

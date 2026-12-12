@@ -1,11 +1,14 @@
 "use client";
 
+import { useLocale } from "../LocaleProvider";
 import { openConsentPreferences } from "./useConsent";
 
-export function CookieSettingsButton({ className = "link-button", children = "Çerez tercihleri" }: { className?: string; children?: string }) {
+export function CookieSettingsButton({ className = "link-button", children }: { className?: string; children?: string }) {
+  const locale = useLocale();
+  const label = children ?? (locale === "en" ? "Cookie preferences" : "Çerez tercihleri");
   return (
     <button type="button" className={className} onClick={openConsentPreferences} aria-haspopup="dialog">
-      {children}
+      {label}
     </button>
   );
 }

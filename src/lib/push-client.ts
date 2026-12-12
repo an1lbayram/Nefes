@@ -90,23 +90,27 @@ export async function renewSubscription(): Promise<PushSubscription | null> {
   return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) });
 }
 
-export async function scheduleReminders(subscription: PushSubscription, reminders: { id: string; at: number }[]): Promise<number> {
+export async function scheduleReminders(
+  subscription: PushSubscription,
+  reminders: { id: string; at: number }[],
+  lang: "tr" | "en" = "tr",
+): Promise<number> {
   if (reminders.length === 0) return 0;
   const response = await fetch("/api/reminders", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ subscription: subscription.toJSON(), reminders }),
+    body: JSON.stringify({ subscription: subscription.toJSON(), reminders, lang }),
   });
   if (!response.ok) throw new Error(`schedule-failed-${response.status}`);
   const data = (await response.json()) as { scheduled: number };
   return data.scheduled;
 }
 
-export async function sendTestPush(subscription: PushSubscription): Promise<boolean> {
+export async function sendTestPush(subscription: PushSubscription, lang: "tr" | "en" = "tr"): Promise<boolean> {
   const response = await fetch("/api/reminders/test", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ subscription: subscription.toJSON() }),
+    body: JSON.stringify({ subscription: subscription.toJSON(), lang }),
   });
   return response.ok;
 }

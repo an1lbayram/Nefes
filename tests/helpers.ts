@@ -19,6 +19,7 @@ export function makeState(overrides: Partial<AppState["profile"]> = {}): AppStat
       ...overrides,
     },
     days: {},
+    cravings: [],
     settings: { ...defaultSettings },
   };
 }

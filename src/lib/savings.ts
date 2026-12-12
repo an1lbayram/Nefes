@@ -1,3 +1,4 @@
+import { INTL_LOCALE, type Locale } from "./i18n";
 import { DAY } from "./time";
 
 export interface SavingsInput {
@@ -38,9 +39,24 @@ export function computeSavings(input: SavingsInput, elapsedMs: number): Savings 
   };
 }
 
-const money = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 });
-const moneyPrecise = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 2 });
+const moneyFormatters = new Map<string, Intl.NumberFormat>();
 
-export function formatMoney(value: number, precise = false): string {
-  return (precise ? moneyPrecise : money).format(value);
+/** Turkish lira in either language; English keeps the ₺ sign. */
+export function formatMoney(value: number, precise = false, locale: Locale = "tr"): string {
+  const key = `${locale}:${precise}`;
+  let f = moneyFormatters.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(INTL_LOCALE[locale], {
+      style: "currency",
+      currency: "TRY",
+      currencyDisplay: "narrowSymbol",
+      maximumFractionDigits: precise ? 2 : 0,
+    });
+    moneyFormatters.set(key, f);
+  }
+  return f.format(value);
+}
+
+export function formatNumber(value: number, locale: Locale = "tr"): string {
+  return value.toLocaleString(INTL_LOCALE[locale]);
 }

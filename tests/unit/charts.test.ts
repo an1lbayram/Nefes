@@ -42,8 +42,11 @@ describe("chart data", () => {
     const state = makeState();
     const quit = quitInstant(state.profile);
     expect(milestoneProgress(state, quit - 1)).toBeNull();
-    expect(milestoneProgress(state, quit + DAY / 2)).toMatchObject({ title: "İlk 24 saat", share: 0.5 });
-    expect(milestoneProgress(state, quit + 2 * DAY)).toMatchObject({ title: "3 gün", share: 0.5 });
-    expect(milestoneProgress(state, quit + 400 * DAY)).toMatchObject({ reachedAll: true, share: 1 });
+    // Between the 8-hour and 24-hour milestones.
+    expect(milestoneProgress(state, quit + DAY / 2)).toMatchObject({ title: { tr: "İlk 24 saat", en: "First 24 hours" }, share: 0.25 });
+    // The 48-hour milestone is reached exactly; the way to 3 days starts.
+    expect(milestoneProgress(state, quit + 2 * DAY)).toMatchObject({ title: { tr: "3 gün" }, share: 0 });
+    expect(milestoneProgress(state, quit + 400 * DAY)).toMatchObject({ title: { en: "5 years" }, reachedAll: false });
+    expect(milestoneProgress(state, quit + 20 * 366 * DAY)).toMatchObject({ reachedAll: true, share: 1 });
   });
 });

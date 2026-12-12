@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/lib/site";
+import { href, LOCALES } from "@/lib/i18n";
+import { PRIVATE_ROUTES, SITE } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
+  const disallow = ["/api/", ...PRIVATE_ROUTES.flatMap((key) => LOCALES.map((locale) => href(key, locale)))];
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/panel/ayarlar", "/panel/ilerleme"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow }],
     sitemap: `${SITE.url}/sitemap.xml`,
     host: SITE.url,
   };

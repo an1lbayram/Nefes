@@ -1,6 +1,22 @@
 /* Nefes service worker: offline shell and reminder notifications. */
-const VERSION = "nefes-v1";
-const SHELL = ["/", "/panel", "/kriz", "/rehber", "/resmi-destek", "/nikitabs", "/gizlilik", "/offline.html"];
+const VERSION = "nefes-v2";
+const SHELL = [
+  "/",
+  "/panel",
+  "/kriz",
+  "/rehber",
+  "/resmi-destek",
+  "/nikitabs",
+  "/gizlilik",
+  "/en",
+  "/en/panel",
+  "/en/crisis",
+  "/en/guide",
+  "/en/support",
+  "/en/nikitabs",
+  "/en/privacy",
+  "/offline.html",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -65,7 +81,7 @@ self.addEventListener("push", (event) => {
   }
   const title = data.title || "Nefes";
   const options = {
-    body: data.body || "Takip zamanın geldi. Günlük planını kontrol etmek ister misin?",
+    body: data.body || (data.lang === "en" ? "It's time to check in. Would you like to look at today's plan?" : "Takip zamanın geldi. Günlük planını kontrol etmek ister misin?"),
     // The same tag replaces a duplicate delivery instead of stacking it.
     tag: data.tag || "nefes",
     renotify: false,

@@ -8,6 +8,8 @@
  * describes upper limits so the app can refuse to go past them.
  */
 
+import type { Locale } from "./i18n";
+
 export const TREATMENT_DAYS = 25;
 export const LATEST_QUIT_DAY = 5;
 export const OFFICIAL_SOURCE_DATE = "2022-12-22";
@@ -45,6 +47,19 @@ export const OFFICIAL_STAGE_TEXT: Record<number, string> = {
   21: "6–8 saatte bir 1 tablet, günde 1–2 tablet",
 };
 
+/** The same text in English, translated from the KT wording. */
+export const OFFICIAL_STAGE_TEXT_EN: Record<number, string> = {
+  1: "1 tablet every 2 hours, except during night-time sleep, up to 6 tablets a day",
+  4: "1 tablet every 2.5 hours, up to 5 tablets a day",
+  13: "1 tablet every 3 hours, up to 4 tablets a day",
+  17: "1 tablet every 5 hours, up to 3 tablets a day",
+  21: "1 tablet every 6–8 hours, 1–2 tablets a day",
+};
+
+export function officialStageText(fromDay: number, locale: Locale = "tr"): string | undefined {
+  return (locale === "en" ? OFFICIAL_STAGE_TEXT_EN : OFFICIAL_STAGE_TEXT)[fromDay];
+}
+
 export const OFFICIAL_PLAN: TabletPlan = { kind: "official", stages: [...OFFICIAL_STAGES] };
 
 export function officialStageForDay(day: number): PlanStage | null {
@@ -65,18 +80,19 @@ export interface PlanIssue {
  * Checks a personal plan against the official upper limits.
  * A plan with any issue must not be activated.
  */
-export function validatePersonalPlan(stages: PlanStage[]): PlanIssue[] {
+export function validatePersonalPlan(stages: PlanStage[], locale: Locale = "tr"): PlanIssue[] {
   const issues: PlanIssue[] = [];
+  const en = locale === "en";
   if (stages.length === 0) {
-    return [{ stageIndex: -1, message: "En az bir aşama girmelisin." }];
+    return [{ stageIndex: -1, message: en ? "Add at least one stage." : "En az bir aşama girmelisin." }];
   }
   const sorted = [...stages].sort((a, b) => a.fromDay - b.fromDay);
   let expectedFrom = 1;
 
   sorted.forEach((stage, index) => {
-    const label = `${stage.fromDay}–${stage.toDay}. günler`;
+    const label = en ? `Days ${stage.fromDay}–${stage.toDay}` : `${stage.fromDay}–${stage.toDay}. günler`;
     if (!Number.isInteger(stage.fromDay) || !Number.isInteger(stage.toDay)) {
-      issues.push({ stageIndex: index, message: `${label}: gün değerleri tam sayı olmalı.` });
+      issues.push({ stageIndex: index, message: en ? `${label}: days must be whole numbers.` : `${label}: gün değerleri tam sayı olmalı.` });
       return;
     }
     if (stage.fromDay !== expectedFrom) {
@@ -84,24 +100,30 @@ export function validatePersonalPlan(stages: PlanStage[]): PlanIssue[] {
         stageIndex: index,
         message:
           stage.fromDay > expectedFrom
-            ? `${expectedFrom}. günden ${stage.fromDay - 1}. güne kadar plan boş kalıyor.`
-            : `${label} bir önceki aşamayla çakışıyor.`,
+            ? en
+              ? `The plan has a gap from day ${expectedFrom} to day ${stage.fromDay - 1}.`
+              : `${expectedFrom}. günden ${stage.fromDay - 1}. güne kadar plan boş kalıyor.`
+            : en
+              ? `${label} overlap the previous stage.`
+              : `${label} bir önceki aşamayla çakışıyor.`,
       });
     }
     if (stage.toDay < stage.fromDay) {
-      issues.push({ stageIndex: index, message: `${label}: bitiş günü başlangıçtan önce olamaz.` });
+      issues.push({ stageIndex: index, message: en ? `${label}: the last day cannot come before the first.` : `${label}: bitiş günü başlangıçtan önce olamaz.` });
     }
     if (stage.toDay > TREATMENT_DAYS) {
       issues.push({
         stageIndex: index,
-        message: `Kullanma talimatına göre tedavi ${TREATMENT_DAYS} gün sürer; ${TREATMENT_DAYS}. günden sonrası eklenemez.`,
+        message: en
+          ? `The patient leaflet sets treatment at ${TREATMENT_DAYS} days; days after day ${TREATMENT_DAYS} cannot be added.`
+          : `Kullanma talimatına göre tedavi ${TREATMENT_DAYS} gün sürer; ${TREATMENT_DAYS}. günden sonrası eklenemez.`,
       });
     }
     if (!Number.isFinite(stage.maxPerDay) || stage.maxPerDay < 1 || !Number.isInteger(stage.maxPerDay)) {
-      issues.push({ stageIndex: index, message: `${label}: günlük tablet sayısı 1 veya daha fazla tam sayı olmalı.` });
+      issues.push({ stageIndex: index, message: en ? `${label}: tablets per day must be a whole number of 1 or more.` : `${label}: günlük tablet sayısı 1 veya daha fazla tam sayı olmalı.` });
     }
     if (!Number.isFinite(stage.intervalMinutes) || stage.intervalMinutes <= 0) {
-      issues.push({ stageIndex: index, message: `${label}: aralık sıfırdan büyük olmalı.` });
+      issues.push({ stageIndex: index, message: en ? `${label}: the interval must be more than zero.` : `${label}: aralık sıfırdan büyük olmalı.` });
     }
 
     for (let day = Math.max(1, stage.fromDay); day <= Math.min(stage.toDay, TREATMENT_DAYS); day++) {
@@ -110,14 +132,18 @@ export function validatePersonalPlan(stages: PlanStage[]): PlanIssue[] {
       if (stage.maxPerDay > official.maxPerDay) {
         issues.push({
           stageIndex: index,
-          message: `${day}. gün için kullanma talimatındaki üst sınır ${official.maxPerDay} tablet; ${stage.maxPerDay} girilemez.`,
+          message: en
+            ? `The leaflet limit for day ${day} is ${official.maxPerDay} tablets; ${stage.maxPerDay} cannot be entered.`
+            : `${day}. gün için kullanma talimatındaki üst sınır ${official.maxPerDay} tablet; ${stage.maxPerDay} girilemez.`,
         });
         break;
       }
       if (stage.intervalMinutes < official.intervalMinutes) {
         issues.push({
           stageIndex: index,
-          message: `${day}. gün için kullanma talimatındaki en kısa aralık ${formatInterval(official.intervalMinutes)}; daha kısa bir aralık girilemez.`,
+          message: en
+            ? `The shortest interval in the leaflet for day ${day} is ${formatInterval(official.intervalMinutes, "en")}; a shorter interval cannot be entered.`
+            : `${day}. gün için kullanma talimatındaki en kısa aralık ${formatInterval(official.intervalMinutes)}; daha kısa bir aralık girilemez.`,
         });
         break;
       }
@@ -128,9 +154,16 @@ export function validatePersonalPlan(stages: PlanStage[]): PlanIssue[] {
   return issues;
 }
 
-export function formatInterval(minutes: number): string {
+export function formatInterval(minutes: number, locale: Locale = "tr"): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
+  if (locale === "en") {
+    const h = (n: number | string) => `${n} ${n === 1 ? "hour" : "hours"}`;
+    if (rest === 0) return h(hours);
+    if (rest === 30) return h(`${hours}.5`);
+    if (hours === 0) return `${rest} minutes`;
+    return `${h(hours)} ${rest} minutes`;
+  }
   if (rest === 0) return `${hours} saat`;
   if (rest === 30) return `${hours},5 saat`;
   if (hours === 0) return `${rest} dakika`;

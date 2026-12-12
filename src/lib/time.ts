@@ -4,6 +4,8 @@
  * daylight-saving changes and travel are handled by the platform.
  */
 
+import { INTL_LOCALE, type Locale } from "./i18n";
+
 export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
@@ -81,22 +83,40 @@ export function splitDuration(ms: number): Elapsed {
   };
 }
 
-const timeFormatter = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
-const dateFormatter = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
-const longDateFormatter = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
-
-export function formatTime(instant: number | string): string {
-  return timeFormatter.format(new Date(instant));
+type FormatKind = "time" | "date" | "long" | "weekday";
+const FORMAT_OPTIONS: Record<FormatKind, Intl.DateTimeFormatOptions> = {
+  time: { hour: "2-digit", minute: "2-digit", hourCycle: "h23" },
+  date: { day: "numeric", month: "long" },
+  long: { day: "numeric", month: "long", year: "numeric" },
+  weekday: { weekday: "long" },
+};
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatter(kind: FormatKind, locale: Locale): Intl.DateTimeFormat {
+  const key = `${kind}:${locale}`;
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(INTL_LOCALE[locale], FORMAT_OPTIONS[kind]);
+    formatters.set(key, f);
+  }
+  return f;
 }
 
-export function formatDate(instant: number | string | DateKey): string {
-  const value = typeof instant === "string" && isDateKey(instant) ? localInstant(instant) : instant;
-  return dateFormatter.format(new Date(value));
+const toInstant = (value: number | string | DateKey) => (typeof value === "string" && isDateKey(value) ? localInstant(value) : value);
+
+export function formatTime(instant: number | string, locale: Locale = "tr"): string {
+  return formatter("time", locale).format(new Date(instant));
 }
 
-export function formatLongDate(instant: number | string | DateKey): string {
-  const value = typeof instant === "string" && isDateKey(instant) ? localInstant(instant) : instant;
-  return longDateFormatter.format(new Date(value));
+export function formatDate(instant: number | string | DateKey, locale: Locale = "tr"): string {
+  return formatter("date", locale).format(new Date(toInstant(instant)));
+}
+
+export function formatLongDate(instant: number | string | DateKey, locale: Locale = "tr"): string {
+  return formatter("long", locale).format(new Date(toInstant(instant)));
+}
+
+export function formatWeekday(instant: number | string | DateKey, locale: Locale = "tr"): string {
+  return formatter("weekday", locale).format(new Date(toInstant(instant)));
 }
 
 /** "HH:MM" for an input[type=time]. */

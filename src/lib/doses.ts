@@ -1,6 +1,40 @@
+import type { Locale, Localized } from "./i18n";
 import { stageForDay, TREATMENT_DAYS, type PlanStage } from "./plan";
 import type { AppState, DayRecord, DoseEntry } from "./schema";
 import { addDays, DAY_CUTOFF_HOUR, localInstant, MINUTE, treatmentDayAt, trackingDayKey, type DateKey } from "./time";
+
+const DOSE_ERRORS = {
+  "no-plan": { tr: "Bugün için etkin bir plan yok.", en: "There is no active plan for today." },
+  "already-started": { tr: "Bugünün ilk tableti zaten kayıtlı.", en: "Today's first tablet is already recorded." },
+  "future": { tr: "İleri bir saat girilemez.", en: "A time in the future cannot be entered." },
+  "wrong-day": { tr: "Saat bugünün takip gününe ait olmalı.", en: "The time must fall within today's tracking day." },
+  "not-started": { tr: "Önce günün ilk tabletini kaydet.", en: "Record the first tablet of the day first." },
+  "no-open-slot": { tr: "Bugün için açık bir kayıt kalmadı.", en: "There are no open entries left for today." },
+  "not-due": { tr: "Bu kaydın planlı zamanı henüz gelmedi.", en: "The planned time for this entry has not come yet." },
+  "max-reached": { tr: "Günlük üst sınıra ulaşıldı.", en: "The daily limit has been reached." },
+  "not-added": { tr: "Kayıt eklenemedi.", en: "The entry could not be added." },
+  "no-day": { tr: "Gün bulunamadı.", en: "Day not found." },
+  "no-entry": { tr: "Kayıt bulunamadı.", en: "Entry not found." },
+  "first-taken": { tr: "Günün ilk kaydı 'alındı' olmalı.", en: "The first entry of the day must be 'taken'." },
+  "max-exceeded": { tr: "Günlük üst sınır aşılamaz.", en: "The daily limit cannot be exceeded." },
+} satisfies Record<string, Localized>;
+
+export type DoseErrorCode = keyof typeof DOSE_ERRORS;
+
+/** An error whose message is Turkish by default; doseErrorText() gives either language. */
+export class DoseError extends Error {
+  readonly code: DoseErrorCode;
+  constructor(code: DoseErrorCode) {
+    super(DOSE_ERRORS[code].tr);
+    this.code = code;
+    this.name = "DoseError";
+  }
+}
+
+export function doseErrorText(error: unknown, locale: Locale): string {
+  if (error instanceof DoseError) return DOSE_ERRORS[error.code][locale];
+  return locale === "en" ? "Something went wrong." : error instanceof Error ? error.message : "Bir şeyler ters gitti.";
+}
 
 /** A tablet logged within this many minutes before its planned time counts as on time. */
 export const EARLY_TOLERANCE_MINUTES = 10;
@@ -124,10 +158,10 @@ export function newId(prefix = "e"): string {
 /** Records the first tablet of the current tracking day. */
 export function recordFirstTablet(state: AppState, at: number, now: number): AppState {
   const day = getDayState(state, now);
-  if (!day.stage) throw new Error("Bugün için etkin bir plan yok.");
-  if (day.started) throw new Error("Bugünün ilk tableti zaten kayıtlı.");
-  if (at > now + MINUTE) throw new Error("İleri bir saat girilemez.");
-  if (trackingDayKey(at) !== day.dayKey) throw new Error("Saat bugünün takip gününe ait olmalı.");
+  if (!day.stage) throw new DoseError("no-plan");
+  if (day.started) throw new DoseError("already-started");
+  if (at > now + MINUTE) throw new DoseError("future");
+  if (trackingDayKey(at) !== day.dayKey) throw new DoseError("wrong-day");
   const entry: DoseEntry = { id: newId(), slot: 0, status: "taken", at };
   return {
     ...state,
@@ -141,15 +175,15 @@ export function recordFirstTablet(state: AppState, at: number, now: number): App
  */
 export function recordSlot(state: AppState, status: "taken" | "skipped", at: number, now: number): AppState {
   const day = getDayState(state, now);
-  if (!day.started || !day.record) throw new Error("Önce günün ilk tabletini kaydet.");
+  if (!day.started || !day.record) throw new DoseError("not-started");
   const slot = targetSlotForTake(day, at);
-  if (!slot) throw new Error("Bugün için açık bir kayıt kalmadı.");
+  if (!slot) throw new DoseError("no-open-slot");
   if (status === "skipped" && slot.dueAt > at + EARLY_TOLERANCE_MINUTES * MINUTE) {
-    throw new Error("Bu kaydın planlı zamanı henüz gelmedi.");
+    throw new DoseError("not-due");
   }
   if (status === "taken") {
     const check = checkTake(day, at, now);
-    if (!check.ok) throw new Error(check.reason === "max-reached" ? "Günlük üst sınıra ulaşıldı." : "Kayıt eklenemedi.");
+    if (!check.ok) throw new DoseError(check.reason === "max-reached" ? "max-reached" : "not-added");
   }
   const entry: DoseEntry = { id: newId(), slot: slot.index, status, at };
   return {
@@ -178,15 +212,15 @@ export function updateEntry(
   now: number,
 ): AppState {
   const record = state.days[dayKey];
-  if (!record) throw new Error("Gün bulunamadı.");
+  if (!record) throw new DoseError("no-day");
   const entry = record.entries.find((e) => e.id === entryId);
-  if (!entry) throw new Error("Kayıt bulunamadı.");
-  if (patch.at !== undefined && patch.at > now + MINUTE) throw new Error("İleri bir saat girilemez.");
-  if (entry.slot === 0 && patch.status === "skipped") throw new Error("Günün ilk kaydı 'alındı' olmalı.");
+  if (!entry) throw new DoseError("no-entry");
+  if (patch.at !== undefined && patch.at > now + MINUTE) throw new DoseError("future");
+  if (entry.slot === 0 && patch.status === "skipped") throw new DoseError("first-taken");
   if (patch.status === "taken" && entry.status !== "taken") {
     const stage = stageForDay(state.profile.plan, record.treatmentDay);
     const taken = record.entries.filter((e) => e.status === "taken").length;
-    if (!stage || taken >= stage.maxPerDay) throw new Error("Günlük üst sınır aşılamaz.");
+    if (!stage || taken >= stage.maxPerDay) throw new DoseError("max-exceeded");
   }
   const entries = record.entries.map((e) => (e.id === entryId ? { ...e, ...patch } : e));
   return { ...state, days: { ...state.days, [dayKey]: { ...record, entries } } };

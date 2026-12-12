@@ -17,7 +17,7 @@ export const POST = handleCallback<QueuedReminder>(
     } catch {
       return; // cannot be read; retrying will not help
     }
-    const outcome = await sendPush(subscription, notificationPayload(message.id, message.at));
+    const outcome = await sendPush(subscription, notificationPayload(message.id, message.at, message.lang === "en" ? "en" : "tr"));
     if (outcome === "retry") throw new Error("push service unavailable");
   },
   {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useLocale } from "./LocaleProvider";
 
 const CREDIT_URL = "https://an1lbayram.vercel.app";
 
@@ -11,6 +12,7 @@ const CREDIT_URL = "https://an1lbayram.vercel.app";
  */
 export function CreditLink({ placement, live = false }: { placement: "header" | "footer"; live?: boolean }) {
   const ref = useRef<HTMLAnchorElement>(null);
+  const locale = useLocale();
 
   useEffect(() => {
     const el = ref.current;
@@ -38,7 +40,7 @@ export function CreditLink({ placement, live = false }: { placement: "header" | 
       <span className="credit-bracket">/&gt;</span>
       <span className="credit-caret" aria-hidden="true" />
       <span className="credit-line" aria-hidden="true" />
-      <span className="visually-hidden">(yeni sekmede açılır)</span>
+      <span className="visually-hidden">{locale === "en" ? "(opens in a new tab)" : "(yeni sekmede açılır)"}</span>
     </a>
   );
 }
