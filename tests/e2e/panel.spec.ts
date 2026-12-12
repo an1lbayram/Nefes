@@ -8,6 +8,14 @@ test.describe("onboarding", () => {
     await page.getByRole("button", { name: "Planı kaydet ve başla" }).click();
     await expect(page.getByText("1 ile 200 arasında bir sayı gir.")).toBeVisible();
     await expect(page.getByText("Devam etmek için bu kutuyu işaretlemelisin.")).toBeVisible();
+    const box = page.locator("#f-confirmed");
+    await expect(box).toHaveAttribute("aria-invalid", "true");
+    await expect(box).toHaveAttribute("aria-describedby", "e-confirmed");
+    await expect(page.locator("#e-confirmed")).toHaveText("Devam etmek için bu kutuyu işaretlemelisin.");
+    await box.check();
+    await expect(box).not.toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#e-confirmed")).toHaveCount(0);
+    await box.uncheck();
     await page.getByLabel("Bırakma tarihi").fill("2026-03-08");
     await expect(page.getByText(/Tarihi istediğin gibi seçebilirsin/)).toBeVisible();
     await page.getByRole("button", { name: "Planı kaydet ve başla" }).click();

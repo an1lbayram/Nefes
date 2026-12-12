@@ -100,7 +100,7 @@ export function Onboarding({ onDone }: { onDone: (state: AppState) => void }) {
 
   const err = (key: keyof Errors) =>
     errors[key] ? (
-      <span className="error" id={`e-${key}`}>
+      <span className="error" id={`e-${key}`} role="alert">
         {errors[key]}
       </span>
     ) : null;
@@ -303,12 +303,20 @@ export function Onboarding({ onDone }: { onDone: (state: AppState) => void }) {
           <p className="small">
             <Link href="/gizlilik">Gizlilik ve KVKK ayrıntıları</Link>
           </p>
-          <label className="check">
+          <label className={errors.confirmed ? "check check-invalid" : "check"}>
             <input
               id="f-confirmed"
               type="checkbox"
               checked={form.confirmed}
-              onChange={(e) => set("confirmed", e.target.checked)}
+              onChange={(e) => {
+                set("confirmed", e.target.checked);
+                if (e.target.checked)
+                  setErrors((prev) => {
+                    const next = { ...prev };
+                    delete next.confirmed;
+                    return next;
+                  });
+              }}
               {...invalid("confirmed")}
             />
             <span>
