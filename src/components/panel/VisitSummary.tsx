@@ -171,7 +171,9 @@ function Summary({ state, update, locale }: { state: AppState; update: Update; l
             <div>
               <dt>{t.period}</dt>
               <dd>
-                {formatDate(summary.from, locale)} – {formatLongDate(summary.to, locale)}
+                {summary.from === summary.to
+                  ? formatLongDate(summary.to, locale)
+                  : `${formatDate(summary.from, locale)} – ${formatLongDate(summary.to, locale)}`}
               </dd>
             </div>
             <div>
