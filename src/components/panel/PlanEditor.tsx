@@ -40,7 +40,7 @@ export function PlanEditor({ stages, onChange }: { stages: PlanStage[]; onChange
       <p className="small muted">
         Hekiminin ya da eczacının sana verdiği planı gir. Aralık kullanma talimatındakinden kısa, günlük sayı ondan fazla olamaz.
       </p>
-      <div className="table-wrap">
+      <div className="table-wrap plan-editor">
         <table>
           <thead>
             <tr>
@@ -56,7 +56,7 @@ export function PlanEditor({ stages, onChange }: { stages: PlanStage[]; onChange
           <tbody>
             {stages.map((s, i) => (
               <tr key={i}>
-                <td>
+                <td data-label="Başlangıç günü">
                   <input
                     type="number"
                     inputMode="numeric"
@@ -67,7 +67,7 @@ export function PlanEditor({ stages, onChange }: { stages: PlanStage[]; onChange
                     onChange={(e) => set(i, { fromDay: Number(e.target.value) })}
                   />
                 </td>
-                <td>
+                <td data-label="Bitiş günü">
                   <input
                     type="number"
                     inputMode="numeric"
@@ -78,7 +78,7 @@ export function PlanEditor({ stages, onChange }: { stages: PlanStage[]; onChange
                     onChange={(e) => set(i, { toDay: Number(e.target.value) })}
                   />
                 </td>
-                <td>
+                <td data-label="Aralık (dakika)">
                   <input
                     type="number"
                     inputMode="numeric"
@@ -89,7 +89,7 @@ export function PlanEditor({ stages, onChange }: { stages: PlanStage[]; onChange
                     onChange={(e) => set(i, { intervalMinutes: Number(e.target.value) })}
                   />
                 </td>
-                <td>
+                <td data-label="Günde en fazla">
                   <input
                     type="number"
                     inputMode="numeric"
@@ -100,7 +100,7 @@ export function PlanEditor({ stages, onChange }: { stages: PlanStage[]; onChange
                     onChange={(e) => set(i, { maxPerDay: Number(e.target.value) })}
                   />
                 </td>
-                <td>
+                <td className="plan-editor-action">
                   <button
                     type="button"
                     className="btn btn-quiet"
